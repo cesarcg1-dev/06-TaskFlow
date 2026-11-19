@@ -69,7 +69,7 @@ En Kanban, arrastrar una tarjeta entre columnas cambia su `status`.
 |---|---|
 | Árbol | Tareas anidadas con chevron para expandir/colapsar, botón + para subtarea y arrastrar para reordenar |
 | Kanban | Columnas por estado (`todo`, `in-progress`, `done`) con tarjetas arrastrables |
-| Gantt | Barras por fecha de inicio/vencimiento de las tareas visibles; una línea roja marca hoy |
+| Gantt | Barras por fecha de inicio/vencimiento de las tareas visibles; una línea roja marca hoy. Si faltan las dos fechas, se usa `createdAt` tanto para el inicio como para el fin |
 | Calendario | Tareas agrupadas por fecha de vencimiento |
 
 Las cuatro vistas leen y escriben el mismo estado. Cambiar de vista no cambia
@@ -90,7 +90,8 @@ los datos.
 ```
 
 - Importar exige que `projects` y `tasks` sean arreglos; si no, lanza
-  «Formato inválido».
+  «Formato inválido» y `Sidebar` muestra el aviso «El archivo no es un respaldo
+  válido de TaskFlow.».
 - La importación **reemplaza** todos los proyectos y tareas actuales.
 
 ## 7. Modo oscuro

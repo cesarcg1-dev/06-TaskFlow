@@ -53,8 +53,8 @@ projects: id, name
 tasks:    id, projectId, parentId, order, dueDate, [projectId+parentId]
 ```
 
-El índice compuesto `[projectId+parentId]` sirve para obtener los hijos de un
-nodo dentro de un proyecto.
+El índice compuesto `[projectId+parentId]` está declarado, pero hoy no se
+consulta: `getChildren` filtra el arreglo de tareas en memoria.
 
 No hay claves foráneas ni restricciones en la base: la integridad de la
 jerarquía depende del store.

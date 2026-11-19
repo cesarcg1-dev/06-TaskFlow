@@ -17,7 +17,8 @@ activa se guarda en el estado local del componente `App`.
 ```
 /  →  App
        ├── Sidebar
-       └── TopBar
+       └── div (columna)
+             ├── TopBar
              └── main
                    ├── TreeView
                    ├── KanbanView
@@ -39,7 +40,7 @@ Mientras cargan los datos se muestra el texto «Cargando…».
 
 | ID | Vista | Archivo | Fuente de datos |
 |---|---|---|---|
-| V-01 | Árbol | `src/components/views/tree-view.tsx` | `useTaskStore` + `getChildren`, `isVisible` |
+| V-01 | Árbol | `src/components/views/tree-view.tsx` | `useTaskStore` + `getChildren`, `subtreeStats` |
 | V-02 | Kanban | `src/components/views/kanban-view.tsx` | `useTaskStore`, agrupa por `status` |
 | V-03 | Gantt | `src/components/views/gantt-view.tsx` | `useTaskStore` + `flattenVisible` |
 | V-04 | Calendario | `src/components/views/calendar-view.tsx` | `useTaskStore`, agrupa por `dueDate` |
