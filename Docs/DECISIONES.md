@@ -15,7 +15,7 @@ Son decisiones ya visibles en el código o en el `README.md`; no son propuestas.
 
 | ID | Acuerdo |
 |---|---|
-| A-01 | La jerarquía de tareas llega hasta 6 niveles (`depth` de 0 a 5) |
+| A-01 | La jerarquía de tareas llega hasta 10 niveles (`depth` de 0 a 9); el límite se valida al crear y al mover en las tres zonas |
 | A-02 | Los datos se guardan en IndexedDB con Dexie, sin backend |
 | A-03 | La app es local: no hay cuentas de usuario ni autenticación |
 | A-04 | Hay una sola ruta; las cuatro vistas se alternan con estado local |

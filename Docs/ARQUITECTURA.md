@@ -67,7 +67,7 @@ store expone `init`, `refresh`, `addProject`, `selectProject`, `addTask`,
 
 - Los datos quedan en un solo navegador y dispositivo; borrar los datos del
   sitio borra la información (ver PD-01).
-- La jerarquía se limita a 6 niveles (`MAX_DEPTH = 5`).
+- La jerarquía se limita a 10 niveles (`MAX_DEPTH = 9`).
 - No hay sincronización ni resolución de conflictos entre copias.
 - La importación reemplaza el contenido sin control de versiones (ver PD-05).
 

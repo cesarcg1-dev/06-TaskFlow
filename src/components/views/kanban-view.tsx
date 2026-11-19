@@ -2,7 +2,7 @@
 
 import { format } from "date-fns"
 import { Plus } from "lucide-react"
-import { useTaskStore } from "@/store/task-store"
+import { useTaskStore, MAX_DEPTH } from "@/store/task-store"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -52,7 +52,7 @@ export default function KanbanView() {
                   <div className="flex items-start gap-1">
                     {t.depth > 0 && (
                       <span className="select-none pt-0.5 text-[10px] leading-4 text-zinc-400">
-                        {"›".repeat(Math.min(t.depth, 5))}
+                        {"›".repeat(Math.min(t.depth, MAX_DEPTH))}
                       </span>
                     )}
                     <p

@@ -5,8 +5,8 @@ import { db } from "@/lib/db"
 import type { Project, Task } from "@/lib/types"
 import { getChildren, getSubtreeIds, subtreeHeight } from "@/lib/utils"
 
-// profundidad 0-5 = 6 niveles de tareas
-export const MAX_DEPTH = 5
+// profundidad 0-9 = 10 niveles de tareas
+export const MAX_DEPTH = 9
 
 export type DropZone = "before" | "after" | "inside"
 
@@ -32,7 +32,7 @@ function uuid() {
   return crypto.randomUUID()
 }
 
-// Datos de ejemplo para el primer arranque (incluye una rama de 6 niveles)
+// Datos de ejemplo para el primer arranque (incluye una rama de 6 niveles dentro del límite de 10)
 const DAY = 86400000
 function seedTasks(projectId: string): Task[] {
   const now = Date.now()
@@ -171,6 +171,8 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
       newParentId = target.id
       newOrder = tasks.filter((t) => t.parentId === target.id).length
     } else {
+      // como hermano, la raíz arrastrada queda en la profundidad del destino
+      if (target.depth + subtreeHeight(tasks, draggedId) > MAX_DEPTH) return
       const siblings = getChildren(tasks, target.parentId, target.projectId).filter((t) => t.id !== draggedId)
       const idx = siblings.findIndex((t) => t.id === targetId)
       const insertAt = zone === "before" ? idx : idx + 1

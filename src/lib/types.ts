@@ -16,7 +16,7 @@ export interface Task {
   startDate: string | null  // ISO yyyy-MM-dd
   dueDate: string | null    // ISO yyyy-MM-dd
   order: number             // orden entre hermanos
-  depth: number             // 0-5 (6 niveles: 1..6)
+  depth: number             // 0-9 (10 niveles: 1..10)
   collapsed: boolean
   createdAt: number
 }

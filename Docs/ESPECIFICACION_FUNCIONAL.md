@@ -6,7 +6,7 @@
 
 - [1. Proyectos](#1-proyectos)
 - [2. Tareas](#2-tareas)
-- [3. Jerarquía y límite de 6 niveles](#3-jerarquía-y-límite-de-6-niveles)
+- [3. Jerarquía y límite de 10 niveles](#3-jerarquía-y-límite-de-10-niveles)
 - [4. Arrastrar y soltar](#4-arrastrar-y-soltar)
 - [5. Vistas](#5-vistas)
 - [6. Respaldo: exportar e importar](#6-respaldo-exportar-e-importar)
@@ -32,7 +32,7 @@
 | `startDate` | `yyyy-MM-dd` o `null` |
 | `dueDate` | `yyyy-MM-dd` o `null` |
 | `order` | Posición entre hermanos, empezando en 0 |
-| `depth` | Nivel: 0 a 5 |
+| `depth` | Nivel: 0 a 9 |
 | `collapsed` | Si sus hijos están ocultos en el Árbol |
 | `createdAt` | Marca de tiempo de creación |
 
@@ -41,12 +41,14 @@
 - El progreso de una rama se calcula contando solo las hojas: cuántas están
   `done` entre el total de hojas.
 
-## 3. Jerarquía y límite de 6 niveles
+## 3. Jerarquía y límite de 10 niveles
 
-- `MAX_DEPTH = 5`: con niveles 0 a 5 son 6 niveles en total.
-- `addTask` no crea la tarea si el nivel calculado supera 5.
-- `moveTask` rechaza mover una rama dentro de otra si
-  `nivel del destino + 1 + altura del subárbol arrastrado > 5`.
+- `MAX_DEPTH = 9`: con niveles 0 a 9 son 10 niveles en total.
+- `addTask` no crea la tarea si el nivel calculado supera 9.
+- En la zona `inside`, `moveTask` rechaza mover una rama si
+  `nivel del destino + 1 + altura del subárbol arrastrado > 9`.
+- En las zonas `before` y `after`, `moveTask` rechaza el movimiento si
+  `nivel del destino + altura del subárbol arrastrado > 9`.
 - No se puede mover una tarea dentro de sí misma ni de alguno de sus
   descendientes.
 - Después de mover una rama se recalcula el `depth` de todo el subárbol.
@@ -102,4 +104,5 @@ los datos.
 ## 8. Primer arranque
 
 Si no hay proyectos guardados, la app crea uno llamado **Personal** con tareas
-de ejemplo, entre ellas una rama que llega al sexto nivel.
+de ejemplo, entre ellas una rama que llega al sexto nivel, dentro del límite
+de diez.

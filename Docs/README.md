@@ -3,7 +3,7 @@
 **Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026 · **Estado:** documentación inicial
 
 **TaskFlow** es un organizador personal de proyectos con tareas y subtareas
-recursivas (hasta 6 niveles), con vistas de Árbol, Kanban, Gantt y Calendario.
+recursivas (hasta 10 niveles), con vistas de Árbol, Kanban, Gantt y Calendario.
 Funciona 100% en el navegador: los datos viven en IndexedDB por medio de Dexie.
 No hay backend, cuentas de usuario ni Docker.
 

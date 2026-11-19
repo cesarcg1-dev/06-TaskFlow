@@ -42,7 +42,7 @@ No hay roles ni múltiples usuarios en la versión actual.
 
 ## 4. Objetivos
 
-- Permitir tareas y subtareas recursivas hasta 6 niveles.
+- Permitir tareas y subtareas recursivas hasta 10 niveles.
 - Mantener cada proyecto separado dentro de la misma app.
 - Ofrecer vistas Árbol, Kanban, Gantt y Calendario sobre los mismos datos.
 - Conservar los datos en el dispositivo, sin backend.
@@ -73,7 +73,8 @@ Las metas numéricas están pendientes (PD-04 en `DECISIONES.md`).
 - **Pérdida de datos:** al borrar los datos del sitio en el navegador se pierde
   la información si no se exportó antes (ver PD-01).
 - **Sin sincronización:** los datos quedan en un solo navegador/dispositivo.
-- **Límite de profundidad:** una rama puede alcanzar las 6 niveles y ya no
-  admite más subtareas; la app lo impide en `addTask` y `moveTask`.
+- **Límite de profundidad:** una rama puede alcanzar los 10 niveles y ya no
+  admite más subtareas; la app lo impide en `addTask` y en las tres zonas de
+  `moveTask`.
 - **Importación:** reemplaza todos los datos; una copia con formato distinto
   puede dejar la app en un estado inesperado (ver PD-05).

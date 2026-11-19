@@ -1,6 +1,6 @@
 # TaskFlow
 
-Organizador personal de proyectos con tareas y subtareas recursivas (hasta 6 niveles),
+Organizador personal de proyectos con tareas y subtareas recursivas (hasta 10 niveles),
 con vistas de Árbol, Kanban, Gantt y Calendario. 100% local: los datos viven en tu
 navegador (IndexedDB vía Dexie). Sin backend, sin cuentas, sin Docker.
 

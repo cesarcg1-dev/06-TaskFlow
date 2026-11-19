@@ -40,7 +40,7 @@ Definida como `Task` en `src/lib/types.ts`.
 | `startDate` | `string \| null` | ISO `yyyy-MM-dd` |
 | `dueDate` | `string \| null` | ISO `yyyy-MM-dd` |
 | `order` | `number` | Posición entre hermanos |
-| `depth` | `number` | Nivel de 0 a 5 |
+| `depth` | `number` | Nivel de 0 a 9 |
 | `collapsed` | `boolean` | Hijos ocultos en el Árbol |
 | `createdAt` | `number` | Marca de tiempo de creación |
 
