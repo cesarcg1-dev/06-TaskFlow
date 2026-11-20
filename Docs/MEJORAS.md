@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 1.1 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-019 hechas; M-009 a M-014 y M-020 pendientes
+**Versión:** 1.2 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-019 hechas; M-009 a M-014, M-020 y M-021 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -44,6 +44,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-018 | Corregir el límite citado en un comentario de `utils.ts` | Hecha |
 | M-019 | Documentar el aviso de conexión de PocketBase | Hecha |
 | M-020 | Poner y cambiar fechas desde la app | Pendiente |
+| M-021 | Ver todos los proyectos a la vez y ocultarlos por familia | Pendiente |
 
 ## Notas
 
@@ -51,7 +52,8 @@ Las mejoras M-002 a M-008 se resolvieron el 19 de noviembre de 2026. Cada nota
 conserva el motivo y la verificación originales. M-009 a M-014 vienen de PD-01
 a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12 y
 se ejecutó el 19 de noviembre de 2026. M-016 a M-020 fueron pedidas por César
-el 20 de noviembre de 2026; M-016 a M-019 se ejecutaron ese mismo día.
+el 20 de noviembre de 2026; M-016 a M-019 se ejecutaron ese mismo día. M-021
+fue pedida por César el 20 de noviembre de 2026 al probar M-016.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -273,3 +275,24 @@ el 20 de noviembre de 2026; M-016 a M-019 se ejecutaron ese mismo día.
   hasta que César lo pida y se decidan esos puntos. Verificación: crear una
   tarea, ponerle inicio y vencimiento, comprobar su barra en Gantt y su tarjeta
   en Calendario, recargar con Ctrl+F5 y confirmar que persisten.
+
+- **M-021:** petición de César del 20 de noviembre de 2026 al probar M-016.
+  Tipo código y documentación. Motivo: hoy las cuatro vistas muestran solo el
+  proyecto activo, así que el botón de ojo de una familia apenas cambia lo que
+  se ve: al ocultarla, el store pasa al primer proyecto visible. Resultado
+  esperado: las vistas muestren las tareas de todos los proyectos visibles al
+  mismo tiempo, y el ojo de cada familia oculte o muestre sus proyectos en
+  Árbol, Kanban, Gantt y Calendario. «Sin familia» sigue siempre visible y los
+  proyectos archivados siguen ocultos salvo «Ver archivados». Pendiente de
+  decidir: cómo se identifica el proyecto de cada tarea en las vistas (color,
+  etiqueta o agrupación), si el Árbol agrupa por proyecto o mezcla las tareas,
+  y qué pasa con el proyecto activo y el botón + al crear tareas. Archivos a
+  tocar: `src/components/views/tree-view.tsx`,
+  `src/components/views/kanban-view.tsx`, `src/components/views/gantt-view.tsx`,
+  `src/components/views/calendar-view.tsx`, `src/store/task-store.ts`,
+  `Docs/ESPECIFICACION_FUNCIONAL.md` y `Docs/SITE-MAP.md`. No se implementa
+  hasta que César lo pida y se decidan esos puntos. Verificación: crear dos
+  proyectos visibles, comprobar que sus tareas aparecen juntas en las cuatro
+  vistas, ocultar una familia y comprobar que solo desaparecen sus tareas,
+  mostrarla y comprobar que vuelven, recargar con Ctrl+F5 y confirmar que
+  persiste.
