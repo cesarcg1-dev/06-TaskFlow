@@ -6,6 +6,7 @@ import { useTaskStore, MAX_DEPTH } from "@/store/task-store"
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import DateMenu from "@/components/date-menu"
 import type { TaskStatus } from "@/lib/types"
 
 const COLUMNS: { status: TaskStatus; label: string; dot: string }[] = [
@@ -63,6 +64,7 @@ export default function KanbanView() {
                     >
                       {t.title}
                     </p>
+                    <DateMenu item={t} onSave={(patch) => updateTask(t.id, patch)} />
                   </div>
                   {t.dueDate && (
                     <Badge variant="secondary" className="mt-1.5 text-[10px]">

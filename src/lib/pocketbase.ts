@@ -30,6 +30,9 @@ function toProject(record: PBRecord): Project {
     // PocketBase guarda los textos vacíos como "", el cliente usa null.
     familyId: record.familyId ? String(record.familyId) : null,
     archived: Boolean(record.archived),
+    startDate: record.startDate ? String(record.startDate) : null,
+    dueDate: record.dueDate ? String(record.dueDate) : null,
+    completedAt: record.completedAt ? String(record.completedAt) : null,
     createdAt: Number(record.createdAt ?? 0),
   }
 }
@@ -44,6 +47,7 @@ function toTask(record: PBRecord): Task {
     status: String(record.status ?? "todo") as TaskStatus,
     startDate: record.startDate ? String(record.startDate) : null,
     dueDate: record.dueDate ? String(record.dueDate) : null,
+    completedAt: record.completedAt ? String(record.completedAt) : null,
     order: Number(record.order ?? 0),
     depth: Number(record.depth ?? 0),
     collapsed: Boolean(record.collapsed),
@@ -59,10 +63,24 @@ function toTaskRecord(task: Partial<Task>): Record<string, unknown> {
   if (task.status !== undefined) record.status = task.status
   if (task.startDate !== undefined) record.startDate = task.startDate ?? ""
   if (task.dueDate !== undefined) record.dueDate = task.dueDate ?? ""
+  if (task.completedAt !== undefined) record.completedAt = task.completedAt ?? ""
   if (task.order !== undefined) record.order = task.order
   if (task.depth !== undefined) record.depth = task.depth
   if (task.collapsed !== undefined) record.collapsed = task.collapsed
   if (task.createdAt !== undefined) record.createdAt = task.createdAt
+  return record
+}
+
+function toProjectRecord(project: Partial<Project>): Record<string, unknown> {
+  const record: Record<string, unknown> = {}
+  if (project.name !== undefined) record.name = project.name
+  if (project.color !== undefined) record.color = project.color
+  if (project.familyId !== undefined) record.familyId = project.familyId ?? ""
+  if (project.archived !== undefined) record.archived = project.archived
+  if (project.startDate !== undefined) record.startDate = project.startDate ?? ""
+  if (project.dueDate !== undefined) record.dueDate = project.dueDate ?? ""
+  if (project.completedAt !== undefined) record.completedAt = project.completedAt ?? ""
+  if (project.createdAt !== undefined) record.createdAt = project.createdAt
   return record
 }
 
@@ -99,12 +117,12 @@ export const repo = {
   },
 
   async createProject(project: Omit<Project, "id">): Promise<Project> {
-    const record = await pb.collection("projects").create(project)
+    const record = await pb.collection("projects").create(toProjectRecord(project))
     return toProject(record as PBRecord)
   },
 
   async updateProject(id: string, patch: Partial<Project>): Promise<Project> {
-    const record = await pb.collection("projects").update(id, patch)
+    const record = await pb.collection("projects").update(id, toProjectRecord(patch))
     return toProject(record as PBRecord)
   },
 

@@ -15,6 +15,9 @@ export interface Project {
   color: string
   familyId: string | null
   archived: boolean
+  startDate: string | null
+  dueDate: string | null
+  completedAt: string | null
   createdAt: number
 }
 
@@ -25,7 +28,8 @@ export interface Task {
   title: string
   status: TaskStatus
   startDate: string | null  // ISO yyyy-MM-dd
-  dueDate: string | null    // ISO yyyy-MM-dd
+  dueDate: string | null    // ISO yyyy-MM-dd, fecha estimada
+  completedAt: string | null // ISO yyyy-MM-dd, fecha real de término
   order: number             // orden entre hermanos
   depth: number             // 0-9 (10 niveles: 1..10)
   collapsed: boolean

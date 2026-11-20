@@ -5,12 +5,13 @@ import { addDays, addMonths, format, isSameMonth, startOfMonth, startOfWeek } fr
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useTaskStore } from "@/store/task-store"
 import { cn } from "@/lib/utils"
+import DateMenu from "@/components/date-menu"
 import type { Task } from "@/lib/types"
 
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 
 export default function CalendarView() {
-  const { tasks, activeProjectId, projects } = useTaskStore()
+  const { tasks, activeProjectId, projects, updateTask } = useTaskStore()
   const [month, setMonth] = useState(() => startOfMonth(new Date()))
 
   const days = useMemo(() => {
@@ -97,9 +98,10 @@ export default function CalendarView() {
                     className="h-1.5 w-1.5 shrink-0 rounded-full"
                     style={{ background: colorOf(t) }}
                   />
-                  <span className={cn("truncate", t.status === "done" && "line-through opacity-60")}>
+                  <span className={cn("min-w-0 flex-1 truncate", t.status === "done" && "line-through opacity-60")}>
                     {t.title}
                   </span>
+                  <DateMenu item={t} onSave={(patch) => updateTask(t.id, patch)} />
                 </div>
               ))}
               {items.length > 3 && (

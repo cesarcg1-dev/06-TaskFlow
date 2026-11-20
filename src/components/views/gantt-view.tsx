@@ -4,6 +4,7 @@ import { useMemo } from "react"
 import { addDays, differenceInCalendarDays, format, startOfDay } from "date-fns"
 import { useTaskStore } from "@/store/task-store"
 import { flattenVisible, cn } from "@/lib/utils"
+import DateMenu from "@/components/date-menu"
 import type { Task } from "@/lib/types"
 
 const STATUS_BAR: Record<string, string> = {
@@ -16,11 +17,11 @@ function taskStart(t: Task) {
   return startOfDay(new Date(t.startDate ?? t.dueDate ?? t.createdAt))
 }
 function taskEnd(t: Task) {
-  return startOfDay(new Date(t.dueDate ?? t.startDate ?? t.createdAt))
+  return startOfDay(new Date(t.completedAt ?? t.dueDate ?? t.startDate ?? t.createdAt))
 }
 
 export default function GanttView() {
-  const { tasks, activeProjectId } = useTaskStore()
+  const { tasks, activeProjectId, updateTask } = useTaskStore()
   const rows = useMemo(() => flattenVisible(tasks, activeProjectId ?? ""), [tasks, activeProjectId])
 
   const { minD, maxD, cols, step } = useMemo(() => {
@@ -79,10 +80,11 @@ export default function GanttView() {
               className="flex items-center border-b border-zinc-100 py-1 dark:border-zinc-800/50"
             >
               <div
-                className="w-64 shrink-0 truncate pr-2 text-sm"
+                className="flex w-64 shrink-0 items-center gap-1 pr-2 text-sm"
                 style={{ paddingLeft: t.depth * 14 }}
               >
-                {t.title}
+                <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                <DateMenu item={t} onSave={(patch) => updateTask(t.id, patch)} />
               </div>
               <div className="relative h-6 flex-1">
                 {cols.map((_, i) => (

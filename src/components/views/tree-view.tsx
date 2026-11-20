@@ -6,6 +6,7 @@ import { useTaskStore, type DropZone } from "@/store/task-store"
 import { cn, getChildren, subtreeStats } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
+import DateMenu from "@/components/date-menu"
 import type { Task } from "@/lib/types"
 
 interface NodeProps {
@@ -149,6 +150,7 @@ function TreeNode({
           </span>
         )}
         <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
+          <DateMenu item={task} onSave={(patch) => updateTask(task.id, patch)} />
           <button
             onClick={() => onAddSubtask(task.id)}
             title="Añadir subtarea"

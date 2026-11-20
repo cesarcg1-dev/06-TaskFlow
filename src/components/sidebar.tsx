@@ -17,6 +17,7 @@ import {
 import { FAMILY_COLORS, useTaskStore } from "@/store/task-store"
 import type { Family, Project } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import DateMenu from "@/components/date-menu"
 
 export default function Sidebar() {
   const {
@@ -31,6 +32,7 @@ export default function Sidebar() {
     toggleFamilyHidden,
     reorderFamily,
     addProject,
+    updateProject,
     moveProjectToFamily,
     toggleProjectArchived,
     deleteProject,
@@ -130,6 +132,7 @@ export default function Sidebar() {
         <span className={cn("truncate", p.archived && "text-zinc-400 line-through")}>{p.name}</span>
         {p.archived && <Archive className="h-3 w-3 shrink-0 text-zinc-400" />}
       </button>
+      <DateMenu item={p} onSave={(patch) => updateProject(p.id, patch)} />
       <button
         onClick={() => toggleProjectArchived(p.id)}
         title={p.archived ? "Restaurar proyecto" : "Archivar proyecto"}

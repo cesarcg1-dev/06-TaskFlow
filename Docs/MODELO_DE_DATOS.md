@@ -1,6 +1,6 @@
 # TaskFlowDB — Modelo de datos
 
-**Versión:** 0.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe las colecciones de PocketBase
+**Versión:** 0.4 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe las colecciones de PocketBase
 
 ## Índice
 
@@ -14,8 +14,9 @@
 ## 1. Almacenamiento
 
 PocketBase guarda los datos en SQLite. El esquema inicial está en
-`pb_migrations/1795046400_init_collections.js` y el de las familias en
-`pb_migrations/1795050000_families.js`; se aplica al iniciar el servidor. Los
+`pb_migrations/1795046400_init_collections.js`, el de las familias en
+`pb_migrations/1795050000_families.js` y el de las fechas en
+`pb_migrations/1795051000_dates.js`; se aplica al iniciar el servidor. Los
 datos quedan en `TaskFlowDB/pocketbase/pb_data`, fuera del repo.
 
 El cliente usa `src/lib/pocketbase.ts`: `pb` es la instancia del SDK y `repo`
@@ -53,7 +54,10 @@ Definida como `Project` en `src/lib/types.ts`.
 | `color` | text, requerido, máx. 20 | `color` | Color hexadecimal |
 | `familyId` | text, máx. 100 | `familyId: string \| null` | Familia; `""` en PocketBase se lee como `null` |
 | `archived` | bool | `archived` | Si el proyecto está archivado |
-| `createdAt` | number, requerido | `createdAt` | Marca de tiempo de creación |
+| `startDate` | text, máx. 10 | `startDate: string \| null` | ISO `yyyy-MM-dd`; `""` se lee como `null` |
+| `dueDate` | text, máx. 10 | `dueDate: string \| null` | ISO `yyyy-MM-dd`; `""` se lee como `null` |
+| `completedAt` | text, máx. 10 | `completedAt: string \| null` | ISO `yyyy-MM-dd`; `""` se lee como `null` |
+| `createdAt` | number, requerido | `createdAt` | Marca de tiempo de creación; origen de la fecha de registro |
 
 ## 4. Colección `tasks`
 
@@ -67,7 +71,8 @@ Definida como `Task` en `src/lib/types.ts`.
 | `title` | text, requerido, máx. 500 | `title` | Texto de la tarea |
 | `status` | select, requerido, 1 valor | `status` | `todo`, `in-progress` o `done` |
 | `startDate` | text, máx. 10 | `startDate: string \| null` | ISO `yyyy-MM-dd`; `""` se lee como `null` |
-| `dueDate` | text, máx. 10 | `dueDate: string \| null` | ISO `yyyy-MM-dd`; `""` se lee como `null` |
+| `dueDate` | text, máx. 10 | `dueDate: string \| null` | ISO `yyyy-MM-dd`, fecha estimada |
+| `completedAt` | text, máx. 10 | `completedAt: string \| null` | ISO `yyyy-MM-dd`, fecha real de término |
 | `order` | number | `order` | Posición entre hermanos; 0 es válido |
 | `depth` | number | `depth` | Nivel de 0 a 9; 0 es válido |
 | `collapsed` | bool | `collapsed` | Hijos ocultos en el Árbol |
@@ -93,13 +98,16 @@ No hay campos de relación (`relation`) ni cascadas: `familyId`, `projectId` y
 
 ## 6. Formato de respaldo
 
-`exportData` genera un JSON versión 2 con `app`, `version`, `exportedAt`,
+`exportData` genera un JSON versión 3 con `app`, `version`, `exportedAt`,
 `families`, `projects` y `tasks`, con los tipos del cliente (`null` en fechas,
-padre y familia). `exportFamily` usa el mismo formato, pero solo incluye una
-familia, sus proyectos y las tareas de esos proyectos.
+padre y familia). Las fechas se guardan como ISO `yyyy-MM-dd`; la interfaz
+muestra `dd/mm/aa` mediante `src/lib/dates.ts`. `exportFamily` usa el mismo
+formato, pero solo incluye una familia, sus proyectos y las tareas de esos
+proyectos.
 
 `importData` valida que `projects` y `tasks` sean arreglos, acepta respaldos
-versión 1 sin `families`, limpia las tres colecciones remotas, crea primero las
-familias, luego los proyectos y por último las tareas ordenadas por `depth`, y
-reescribe los ids para conservar la jerarquía. Reemplaza todo el contenido
-(ver PD-05).
+versión 1 sin `families` y versiones 1 y 2 sin `startDate`, `dueDate` ni
+`completedAt` (esos campos se importan como `null`), limpia las tres colecciones
+remotas, crea primero las familias, luego los proyectos y por último las tareas
+ordenadas por `depth`, y reescribe los ids para conservar la jerarquía.
+Reemplaza todo el contenido (ver PD-05).

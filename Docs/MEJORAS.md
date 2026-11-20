@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 1.2 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-019 hechas; M-009 a M-014, M-020 y M-021 pendientes
+**Versión:** 1.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 hechas; M-009 a M-014 y M-021 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -43,7 +43,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-017 | Corregir quién genera el id de las tareas | Hecha |
 | M-018 | Corregir el límite citado en un comentario de `utils.ts` | Hecha |
 | M-019 | Documentar el aviso de conexión de PocketBase | Hecha |
-| M-020 | Poner y cambiar fechas desde la app | Pendiente |
+| M-020 | Poner y cambiar fechas desde la app | Hecha |
 | M-021 | Ver todos los proyectos a la vez y ocultarlos por familia | Pendiente |
 
 ## Notas
@@ -270,17 +270,32 @@ fue pedida por César el 20 de noviembre de 2026 al probar M-016.
 - **M-020:** petición de César del 20 de noviembre de 2026. Tipo código, datos
   y documentación. Motivo: no hay controles para poner o cambiar `startDate` y
   `dueDate`; las tareas nuevas salen sin fechas, en Gantt aparecen por
-  `createdAt` y en Calendario no aparecen. Resultado esperado: asignar y editar
-  ambas fechas desde la app en formato `yyyy-MM-dd`, y que Gantt y Calendario
-  las reflejen. Pendiente de decidir: dónde se editan (Árbol, un panel lateral
-  u otro sitio) y si el Calendario debe crear tareas al hacer clic en un día.
-  Archivos a tocar: `src/components/views/tree-view.tsx`,
-  `src/components/views/gantt-view.tsx`,
-  `src/components/views/calendar-view.tsx`, `src/store/task-store.ts`,
-  `Docs/ESPECIFICACION_FUNCIONAL.md` y `Docs/SITE-MAP.md`. No se implementa
-  hasta que César lo pida y se decidan esos puntos. Verificación: crear una
-  tarea, ponerle inicio y vencimiento, comprobar su barra en Gantt y su tarjeta
-  en Calendario, recargar con Ctrl+F5 y confirmar que persisten.
+  `createdAt` y en Calendario no aparecen.
+
+  Acuerdos de César del 20 de noviembre de 2026: un botón tipo chevron en
+  proyectos y tareas abre un menú con cuatro fechas — registro, inicio,
+  estimada de finalización y real de término — mostradas en formato
+  `dd/mm/aa`. La fecha de registro es automática y de solo lectura; las otras
+  tres se editan y se pueden limpiar; la real se llena con hoy al marcar la
+  tarea como hecha y se limpia al desmarcarla. No se valida que el inicio sea
+  posterior a la estimada. El chevron aparece en las cuatro vistas y en la
+  barra lateral. El Calendario solo consulta: no crea tareas al hacer clic en
+  un día. Las fechas se guardan en PocketBase y en el JSON como `yyyy-MM-dd`.
+  Gantt usa la fecha real de término con prioridad sobre la estimada.
+
+  Resolución: migración `1795051000_dates.js` agrega `startDate`, `dueDate` y
+  `completedAt` a `projects` y `completedAt` a `tasks`. Nuevos `src/lib/dates.ts`
+  (formato `dd/mm/aa`) y `src/components/date-menu.tsx` (menú reutilizable);
+  el store agrega `updateProject` y llena la fecha real al marcar hecha. El
+  chevron se integró en `Sidebar` y en Árbol, Kanban, Gantt y Calendario;
+  `taskEnd` de Gantt prioriza `completedAt`. El respaldo pasa a versión 3 y
+  `importData` acepta respaldos anteriores sin las fechas nuevas. Archivos
+  tocados: la migración, `date-menu.tsx`, `dates.ts`, `types.ts`,
+  `pocketbase.ts`, `task-store.ts`, `sidebar.tsx`, las cuatro vistas y los
+  seis documentos de `Docs/`. Verificación: `npm run build` pasó; falta aplicar
+  la migración reiniciando PocketBase y la prueba en navegador con Ctrl+F5
+  (abrir el chevron en proyectos y en las cuatro vistas, editar y limpiar
+  fechas, marcar hecha, comprobar Gantt y Calendario, recargar y exportar).
 
 - **M-021:** petición de César del 20 de noviembre de 2026 al probar M-016.
   Tipo código y documentación. Motivo: hoy las cuatro vistas muestran solo el

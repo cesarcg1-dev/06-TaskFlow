@@ -2,6 +2,7 @@
 
 import { create } from "zustand"
 import { repo } from "@/lib/pocketbase"
+import { todayIso } from "@/lib/dates"
 import type { Family, Project, Task } from "@/lib/types"
 import { getChildren, getSubtreeIds, subtreeHeight } from "@/lib/utils"
 
@@ -30,6 +31,7 @@ interface TaskState {
   reorderFamily: (draggedId: string, targetId: string) => Promise<void>
   addProject: (name: string, familyId?: string | null) => Promise<void>
   selectProject: (id: string) => void
+  updateProject: (id: string, patch: Partial<Project>) => Promise<void>
   moveProjectToFamily: (projectId: string, familyId: string | null) => Promise<void>
   toggleProjectArchived: (id: string) => Promise<void>
   deleteProject: (id: string) => Promise<void>
@@ -84,6 +86,7 @@ async function seedTasks(projectId: string): Promise<void> {
       status: spec.extra?.status ?? "todo",
       startDate: spec.extra?.startDate ?? null,
       dueDate: spec.extra?.dueDate ?? null,
+      completedAt: spec.extra?.status === "done" ? d(0) : null,
       order: spec.order,
       depth: spec.depth,
       collapsed: false,
@@ -152,6 +155,9 @@ export const useTaskStore = create<TaskState>()((set, get) => {
             color: "#6366f1",
             familyId: null,
             archived: false,
+            startDate: null,
+            dueDate: null,
+            completedAt: null,
             createdAt: Date.now(),
           })
           await seedTasks(proj.id)
@@ -238,12 +244,20 @@ export const useTaskStore = create<TaskState>()((set, get) => {
         color: FAMILY_COLORS[get().projects.length % FAMILY_COLORS.length],
         familyId,
         archived: false,
+        startDate: null,
+        dueDate: null,
+        completedAt: null,
         createdAt: Date.now(),
       })
       set((s) => ({ projects: [...s.projects, proj], activeProjectId: proj.id }))
     },
 
     selectProject: (id) => set({ activeProjectId: id }),
+
+    updateProject: async (id, patch) => {
+      await repo.updateProject(id, patch)
+      await get().refresh()
+    },
 
     moveProjectToFamily: async (projectId, familyId) => {
       await repo.updateProject(projectId, { familyId })
@@ -279,6 +293,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
         status: "todo",
         startDate: null,
         dueDate: null,
+        completedAt: null,
         order: siblings.length,
         depth,
         collapsed: false,
@@ -290,7 +305,13 @@ export const useTaskStore = create<TaskState>()((set, get) => {
     },
 
     updateTask: async (id, patch) => {
-      await repo.updateTask(id, patch)
+      const current = get().tasks.find((t) => t.id === id)
+      const next: Partial<Task> = { ...patch }
+      if (patch.status !== undefined && current) {
+        if (patch.status === "done" && !current.completedAt) next.completedAt = todayIso()
+        if (patch.status !== "done") next.completedAt = null
+      }
+      await repo.updateTask(id, next)
       await get().refresh()
     },
 
@@ -353,7 +374,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
       downloadJson(
         {
           app: "taskflowdb",
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           families,
           projects,
@@ -372,7 +393,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
       downloadJson(
         {
           app: "taskflowdb",
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           families: [family],
           projects: projects.filter((p) => projectIds.has(p.id)),
@@ -412,6 +433,9 @@ export const useTaskStore = create<TaskState>()((set, get) => {
           color: p.color ?? FAMILY_COLORS[0],
           familyId: p.familyId ? familyIds.get(p.familyId) ?? null : null,
           archived: p.archived ?? false,
+          startDate: p.startDate ?? null,
+          dueDate: p.dueDate ?? null,
+          completedAt: p.completedAt ?? null,
           createdAt: p.createdAt ?? Date.now(),
         })
         projectIds.set(p.id, created.id)
@@ -427,6 +451,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
           status: t.status ?? "todo",
           startDate: t.startDate ?? null,
           dueDate: t.dueDate ?? null,
+          completedAt: t.completedAt ?? null,
           order: t.order ?? 0,
           depth: t.depth ?? 0,
           collapsed: t.collapsed ?? false,

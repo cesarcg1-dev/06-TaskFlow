@@ -1,6 +1,6 @@
 # TaskFlowDB — Mapa de vistas
 
-**Versión:** 0.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe la estructura actual
+**Versión:** 0.4 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe la estructura actual
 
 ## Índice
 
@@ -33,6 +33,7 @@ activa se guarda en el estado local del componente `App`.
 | `App` | `src/components/app.tsx` | Carga los datos, controla la vista activa y el tema |
 | `Sidebar` | `src/components/sidebar.tsx` | Familias y proyectos, archivar, exportar e importar |
 | `TopBar` | `src/components/topbar.tsx` | Cambiar de vista y botón de modo oscuro |
+| `DateMenu` | `src/components/date-menu.tsx` | Menú chevron con las cuatro fechas de proyectos y tareas |
 
 Mientras cargan los datos se muestra el texto «Cargando…». Si PocketBase no
 responde, se muestra «No se pudo conectar con PocketBase.» y una pista para
@@ -43,7 +44,8 @@ cabecera con chevron, color, nombre, contador y controles para renombrar,
 ocultar, exportar y borrar; el grupo fijo «Sin familia» queda al final. Los
 proyectos se pueden archivar, restaurar desde «Ver archivados», borrar y
 arrastrar entre familias. Las familias también se pueden reordenar arrastrando
-su cabecera.
+su cabecera. Cada proyecto, además, tiene un chevron que abre `DateMenu` con sus
+cuatro fechas.
 
 ## 3. Vistas
 
@@ -53,6 +55,11 @@ su cabecera.
 | V-02 | Kanban | `src/components/views/kanban-view.tsx` | `useTaskStore`, agrupa por `status` |
 | V-03 | Gantt | `src/components/views/gantt-view.tsx` | `useTaskStore` + `flattenVisible` |
 | V-04 | Calendario | `src/components/views/calendar-view.tsx` | `useTaskStore`, agrupa por `dueDate` |
+
+Las cuatro vistas incluyen el chevron de `DateMenu` en cada tarea para ver y
+editar sus fechas sin salir de la vista. Gantt prioriza la fecha real de
+término para el fin de la barra; Calendario sigue agrupando por la estimada y
+no crea tareas al hacer clic en un día.
 
 Los componentes visuales reutilizables están en `src/components/ui/`
 (`button`, `card`, `badge`, `progress`).

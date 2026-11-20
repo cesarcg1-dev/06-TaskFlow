@@ -1,6 +1,6 @@
 # TaskFlowDB — Especificación funcional
 
-**Versión:** 0.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe el comportamiento actual del código
+**Versión:** 0.4 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe el comportamiento actual del código
 
 ## Índice
 
@@ -13,15 +13,19 @@
 - [7. Modo oscuro](#7-modo-oscuro)
 - [8. Primer arranque](#8-primer-arranque)
 - [9. Familias de proyectos](#9-familias-de-proyectos)
+- [10. Fechas](#10-fechas)
 
 ## 1. Proyectos
 
 - Se pueden crear proyectos y elegir cuál está activo.
-- Cada proyecto tiene `id`, `name`, `color`, `familyId`, `archived` y `createdAt`.
+- Cada proyecto tiene `id`, `name`, `color`, `familyId`, `archived`, `startDate`,
+  `dueDate`, `completedAt` y `createdAt`.
 - El color se asigna de una lista de seis colores según cuántos proyectos existan.
 - Las tareas pertenecen a un proyecto; las vistas muestran solo el proyecto activo.
 - Un proyecto pertenece a una sola familia o al grupo fijo «Sin familia».
   Archivarlo lo oculta sin borrar sus tareas.
+- El chevron de fechas de cada fila de proyecto abre el mismo menú que el de las
+  tareas, con registro, inicio, estimada y real.
 
 ## 2. Tareas
 
@@ -33,7 +37,8 @@
 | `title` | Texto; por defecto «Nueva tarea» al crear desde el botón + |
 | `status` | `todo`, `in-progress` o `done` |
 | `startDate` | `yyyy-MM-dd` o `null` |
-| `dueDate` | `yyyy-MM-dd` o `null` |
+| `dueDate` | `yyyy-MM-dd` o `null`, fecha estimada de finalización |
+| `completedAt` | `yyyy-MM-dd` o `null`, fecha real de término |
 | `order` | Posición entre hermanos, empezando en 0 |
 | `depth` | Nivel: 0 a 9 |
 | `collapsed` | Si sus hijos están ocultos en el Árbol |
@@ -78,8 +83,8 @@ proyecto sobre «Sin familia» lo deja sin familia.
 |---|---|
 | Árbol | Tareas anidadas con chevron para expandir/colapsar, botón + para subtarea y arrastrar para reordenar |
 | Kanban | Columnas por estado (`todo`, `in-progress`, `done`) con tarjetas arrastrables |
-| Gantt | Barras por fecha de inicio/vencimiento de las tareas visibles; una línea roja marca hoy. Si faltan las dos fechas, se usa `createdAt` tanto para el inicio como para el fin |
-| Calendario | Tareas agrupadas por fecha de vencimiento |
+| Gantt | Barras por fecha de inicio y fin de las tareas visibles; una línea roja marca hoy. El fin prioriza la fecha real de término, luego la estimada, luego el inicio; si faltan todas, se usa `createdAt` |
+| Calendario | Tareas agrupadas por fecha estimada (`dueDate`); solo consulta, no crea tareas al hacer clic en un día |
 
 Las cuatro vistas leen y escriben el mismo estado. Cambiar de vista no cambia
 los datos. Solo se ven los proyectos activos: los archivados y los de familias
@@ -92,7 +97,7 @@ ocultas quedan fuera de las cuatro vistas.
 ```json
 {
   "app": "taskflowdb",
-  "version": 2,
+  "version": 3,
   "exportedAt": "2026-11-20T00:00:00.000Z",
   "families": [],
   "projects": [],
@@ -105,7 +110,8 @@ ocultas quedan fuera de las cuatro vistas.
   solo esa familia, sus proyectos y las tareas de esos proyectos.
 - Importar exige que `projects` y `tasks` sean arreglos; si no, lanza
   «Formato inválido» y `Sidebar` muestra el aviso «El archivo no es un respaldo
-  válido de TaskFlowDB.». Acepta respaldos versión 1 sin `families`.
+  válido de TaskFlowDB.». Acepta respaldos versión 1 sin `families` y versiones
+  1 y 2 sin fechas de inicio, estimada ni real.
 - La importación **reemplaza** todas las familias, proyectos y tareas.
 
 ## 7. Modo oscuro
@@ -139,3 +145,21 @@ dentro del límite de diez.
   poder restaurarlo. Borrar un proyecto pide confirmación y elimina también sus
   tareas.
 - Cada familia tiene un botón de descarga para exportar solo ella.
+
+## 10. Fechas
+
+- Proyectos y tareas tienen un chevron que abre un menú con cuatro fechas:
+  **registro**, **inicio**, **estimada de finalización** y **real de término**.
+  El menú aparece en la barra lateral y en las cuatro vistas; un clic fuera lo
+  cierra.
+- La interfaz muestra y pide las fechas en formato `dd/mm/aa` (también acepta
+  `dd/mm/aaaa`). En PocketBase y en el JSON se guardan como `yyyy-MM-dd`.
+- La fecha de registro se calcula desde `createdAt` y es de solo lectura.
+- Inicio, estimada y real se editan; cada campo tiene un botón × para limpiarlo
+  y dejarlo en `null`. No se valida que el inicio sea anterior a la estimada.
+- Al marcar una tarea como hecha, si no tenía fecha real se llena con la fecha
+  de hoy. Al desmarcarla, la fecha real se limpia.
+- Gantt dibuja el fin de la barra con la fecha real si existe; si no, con la
+  estimada; si no, con el inicio; y si no hay ninguna, con `createdAt`.
+- Calendario sigue agrupando solo por la fecha estimada y no crea tareas al
+  hacer clic en un día.

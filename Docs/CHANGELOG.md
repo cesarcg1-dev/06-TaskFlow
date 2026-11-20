@@ -19,6 +19,11 @@ seis commits con esta copia y desde ahí sigue su propio historial.
 
 ## 20 de noviembre de 2026
 
+- Se ejecuta M-020: migración `1795051000_dates.js` con tres fechas nuevas en
+  proyectos y una en tareas, menú chevron `DateMenu` con registro, inicio,
+  estimada y real en formato `dd/mm/aa`, integrado en la barra lateral y las
+  cuatro vistas, fecha real automática al marcar hecha, prioridad de la real en
+  Gantt y respaldo versión 3. Falta aplicar la migración y probarlo en navegador.
 - Se ejecuta M-016: nueva colección `families`, campos `familyId` y `archived`
   en `projects`, familias en la barra lateral con chevron, ojo, color, lápiz,
   descarga y papelera, proyectos archivables y arrastrables, y respaldo JSON
