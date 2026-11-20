@@ -29,8 +29,8 @@ Son decisiones ya visibles en el código o en el `README.md`; no son propuestas.
 | A-12 | **PocketBase es el backend de TaskFlowDB**: los datos se guardarán en su base SQLite, se accederá por API y se usarán sus cuentas de usuario. Decisión acordada, **pendiente de implementar** |
 
 A-12 es una decisión de arquitectura, no un cambio aplicado: el código de esta
-copia todavía usa Dexie e IndexedDB. La migración se registrará en `MEJORAS.md`
-y se ejecutará en un paso aparte.
+copia todavía usa Dexie e IndexedDB. La migración quedó registrada como M-015
+en `MEJORAS.md` y se ejecutará en un paso aparte.
 
 ## Pendientes
 

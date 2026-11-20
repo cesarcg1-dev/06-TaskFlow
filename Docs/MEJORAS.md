@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlow
 
-**Versión:** 0.5 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 a M-008 hechas; M-009 a M-014 pendientes
+**Versión:** 0.6 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 a M-008 hechas; M-009 a M-015 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -38,12 +38,13 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-012 | Definir metas numéricas de éxito | Pendiente |
 | M-013 | Control de versiones y validación al importar JSON | Pendiente |
 | M-014 | Decidir si las vistas tienen URL propia o historial | Pendiente |
+| M-015 | Integrar PocketBase como backend de TaskFlowDB | Pendiente |
 
 ## Notas
 
 Las mejoras M-002 a M-008 se resolvieron el 19 de noviembre de 2026. Cada nota
 conserva el motivo y la verificación originales. M-009 a M-014 vienen de PD-01
-a PD-06 de `DECISIONES.md`, en el mismo orden.
+a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -162,3 +163,19 @@ a PD-06 de `DECISIONES.md`, en el mismo orden.
   decidir si cada vista tendrá URL propia y si se recordará al recargar. No hay
   acuerdo todavía. Verificación: la decisión queda en `DECISIONES.md` y
   `SITE-MAP.md` deja de remitir a PD-06.
+
+- **M-015:** origen A-12 de `DECISIONES.md`. Tipo código y documentación.
+  Motivo: los datos de TaskFlowDB viven hoy en IndexedDB de un solo navegador;
+  A-12 acordó PocketBase como backend para poder publicar la app como web app y
+  no depender de ese almacenamiento local. Resultado esperado: sustituir Dexie
+  por el cliente de PocketBase, crear las colecciones `projects` y `tasks`, usar
+  las cuentas de usuario y actualizar los documentos para que A-02, A-03 y A-06
+  dejen de describir el estado vigente. Archivos a tocar: `package.json`,
+  `src/lib/db.ts` o su reemplazo, `src/store/task-store.ts`, `src/lib/types.ts`,
+  `README.md` y los documentos de `Docs/`. Relación con otras mejoras: al
+  ejecutarla se revisarán M-009, M-010, M-011 y M-013, porque varias quedan
+  resueltas o cambian de enfoque. Falta definir dónde se alojará PocketBase
+  (M-011). No se implementa hasta que César lo pida. Verificación: crear un
+  proyecto y una tarea desde dos navegadores, recargar con Ctrl+F5 y comprobar
+  que los datos persisten en PocketBase; probar inicio de sesión y comprobar que
+  el respaldo JSON ya no sea el único mecanismo.
