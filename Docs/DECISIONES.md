@@ -1,6 +1,6 @@
 # TaskFlow — Decisiones
 
-**Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026
+**Versión:** 0.2 · **Fecha:** 19 de noviembre de 2026 · **Estado:** pendientes con mejora asignada
 
 Antes de cambiar un acuerdo, se actualiza este archivo.
 
@@ -29,11 +29,16 @@ Son decisiones ya visibles en el código o en el `README.md`; no son propuestas.
 
 ## Pendientes
 
-| ID | Tema |
-|---|---|
-| PD-01 | Qué hacer para no perder datos al borrar los datos del sitio |
-| PD-02 | Si se necesitarán cuentas de usuario en algún momento |
-| PD-03 | Dónde y cómo se publicará la app |
-| PD-04 | Metas numéricas de éxito |
-| PD-05 | Control de versiones y validación al importar JSON |
-| PD-06 | Si las vistas deben tener URL propia o historial |
+| ID | Tema | Mejora | Resolución |
+|---|---|---|---|
+| PD-01 | Qué hacer para no perder datos al borrar los datos del sitio | M-009 | Sin resolver |
+| PD-02 | Si se necesitarán cuentas de usuario en algún momento | M-010 | Sin resolver |
+| PD-03 | Dónde y cómo se publicará la app | M-011 | Sin resolver |
+| PD-04 | Metas numéricas de éxito | M-012 | Sin resolver |
+| PD-05 | Control de versiones y validación al importar JSON | M-013 | Sin resolver |
+| PD-06 | Si las vistas deben tener URL propia o historial | M-014 | Sin resolver |
+
+La columna **Resolución** se llena cuando el pendiente se acuerde. Si la
+resolución crea un acuerdo, se agrega una fila `A-xx` en la tabla de acuerdos y
+se escribe ese ID en la resolución. Al resolverse, la mejora correspondiente en
+`MEJORAS.md` pasa a `Hecha`.
