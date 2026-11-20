@@ -1,6 +1,6 @@
 # TaskFlowDB — Roadmap
 
-**Versión:** 0.3 · **Fecha:** 19 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 pendiente de prueba en navegador; M-015 hecha
+**Versión:** 0.4 · **Fecha:** 20 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 con pruebas parciales; M-015 hecha y verificada en navegador
 
 Cada etapa termina cuando se cumple su condición. Los temas sin decidir se
 registran en `DECISIONES.md`.
@@ -23,17 +23,19 @@ registran en `DECISIONES.md`.
 
 ## Estado actual
 
-Situación al 19 de noviembre de 2026:
+Situación al 20 de noviembre de 2026:
 
 - **Etapa 0:** completada. La documentación inicial está revisada y corregida.
-- **Etapa 1:** `npm run build` pasó. Falta probar en navegador la jerarquía, las
-  cuatro vistas y exportar/importar (recordar Ctrl+F5).
+- **Etapa 1:** en curso. `npm run build` pasó. El 20 de noviembre se probaron en
+  navegador con Ctrl+F5 la persistencia tras recargar, el aviso al apagar
+  PocketBase, la recuperación al encenderlo y exportar/importar JSON. Falta
+  probar la jerarquía de 10 niveles y las cuatro vistas.
 - **Etapa 2:** completada para las mejoras M-002 a M-008.
 - **Etapa 3:** pendiente; PD-01 a PD-06 siguen sin acuerdo en `DECISIONES.md`.
 - **Etapa 4:** en curso; M-001 a M-008 y M-015 figuran como `Hecha` en `MEJORAS.md`.
-- **Trabajo TaskFlowDB:** M-015 migró la capa de datos a PocketBase. Falta la
-  prueba en navegador (Ctrl+F5), el inicio de sesión (M-010) y decidir el
-  alojamiento (M-011).
+- **Trabajo TaskFlowDB:** M-015 migró la capa de datos a PocketBase y quedó
+  verificada en navegador. Siguen pendientes el inicio de sesión (M-010) y
+  decidir el alojamiento (M-011).
 
 ## Regla de avance
 

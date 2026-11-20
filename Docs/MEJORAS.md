@@ -186,7 +186,8 @@ se ejecutó el 19 de noviembre de 2026.
   `pb_migrations/1795046400_init_collections.js`, `README.md` y los documentos
   de `Docs/`. Verificación: `npm run build` pasó; la API de PocketBase aceptó
   una tarea raíz (`order` y `depth` en 0) y una hija, se leyeron con su jerarquía
-  y se borraron; la base quedó en 0 proyectos y 0 tareas. Falta probar en
-  navegador con Ctrl+F5 que los datos persisten al recargar, y probar
-  exportar/importar. Sigue pendiente: inicio de sesión (M-010) y alojamiento
-  (M-011).
+  y se borraron; la base quedó en 0 proyectos y 0 tareas. El 20 de noviembre de
+  2026 César probó la app en navegador con Ctrl+F5 en el puerto 3001: la tarea
+  persistió al recargar, el aviso apareció al apagar PocketBase, los datos
+  volvieron al encenderlo y exportar e importar el JSON funcionaron. Sigue
+  pendiente: inicio de sesión (M-010) y alojamiento (M-011).
