@@ -38,8 +38,9 @@ Situación al 20 de noviembre de 2026:
   verificada en navegador. M-016 agregó familias de proyectos en la barra
   lateral; M-017 a M-019 corrigieron tres textos desactualizados. Siguen
   pendientes el inicio de sesión (M-010), la mejora M-020 y decidir el
-  alojamiento (M-011). M-016 necesita prueba en navegador y reiniciar PocketBase
-  para aplicar su migración.
+  alojamiento (M-011). La migración de M-016 quedó aplicada al reiniciar
+  PocketBase y César probó la app en navegador con Ctrl+F5; las vistas siguen
+  mostrando un solo proyecto, por eso se registró M-021.
 
 ## Regla de avance
 

@@ -230,9 +230,15 @@ fue pedida por César el 20 de noviembre de 2026 al probar M-016.
   `src/components/sidebar.tsx`, `Docs/MODELO_DE_DATOS.md`,
   `Docs/ESPECIFICACION_FUNCIONAL.md`, `Docs/SITE-MAP.md`, `Docs/MEJORAS.md`,
   `Docs/ROADMAP.md` y `Docs/CHANGELOG.md`. Verificación: `npm run build` pasó;
-  falta la prueba en navegador con Ctrl+F5 (crear, renombrar, colorear,
-  reordenar, ocultar, archivar, mover, exportar, borrar y recargar). Para que
-  la migración se aplique hay que reiniciar PocketBase.
+  la migración se aplicó al reiniciar PocketBase y la colección `families`
+  respondió HTTP 200. César probó la app en navegador con Ctrl+F5 el 20 de
+  noviembre de 2026: carga sin error, crear familias y cambiar colores,
+  renombrar con doble clic o lápiz, arrastrar proyectos y reordenar familias,
+  chevron, archivar y restaurar proyectos. Al ocultar una familia, sus
+  proyectos desaparecen y el activo pasa al primero visible; como las vistas
+  muestran un solo proyecto a la vez, César pidió M-021 para ver todos los
+  proyectos al mismo tiempo. No reportó la prueba de exportar una familia ni
+  la de borrar una familia.
 
 - **M-017:** petición de César del 20 de noviembre de 2026. Tipo documentación.
   Motivo: `Docs/ESPECIFICACION_FUNCIONAL.md` línea 27 afirma que el `id` se

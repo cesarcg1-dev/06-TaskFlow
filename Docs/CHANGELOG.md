@@ -22,7 +22,10 @@ seis commits con esta copia y desde ahí sigue su propio historial.
 - Se ejecuta M-016: nueva colección `families`, campos `familyId` y `archived`
   en `projects`, familias en la barra lateral con chevron, ojo, color, lápiz,
   descarga y papelera, proyectos archivables y arrastrables, y respaldo JSON
-  versión 2 con `families`. Falta probarlo en navegador y reiniciar PocketBase.
+  versión 2 con `families`. La migración se aplicó al reiniciar PocketBase y
+  César verificó en navegador con Ctrl+F5 la creación, el color, el
+  renombrado, el arrastre, el reordenado, el chevron y el archivado. Su
+  observación sobre las vistas de un solo proyecto dio origen a M-021.
 - `ca43dd2` — se registra la verificación en navegador de M-015: persistencia al
   recargar, aviso sin PocketBase, recuperación de datos y respaldo JSON.
 - Se ejecutan M-017 a M-019: el `id` aparece como generado por PocketBase en
