@@ -1,4 +1,4 @@
-# TaskFlow — Decisiones
+# TaskFlowDB — Decisiones
 
 **Versión:** 0.3 · **Fecha:** 19 de noviembre de 2026 · **Estado:** PocketBase acordado como backend, pendiente de implementar
 

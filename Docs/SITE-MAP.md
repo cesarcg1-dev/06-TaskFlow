@@ -1,4 +1,4 @@
-# TaskFlow — Mapa de vistas
+# TaskFlowDB — Mapa de vistas
 
 **Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe la estructura actual
 
@@ -11,7 +11,7 @@
 
 ## 1. Estructura general
 
-TaskFlow tiene una sola ruta (`/`). No hay una URL distinta por vista: la vista
+TaskFlowDB tiene una sola ruta (`/`). No hay una URL distinta por vista: la vista
 activa se guarda en el estado local del componente `App`.
 
 ```

@@ -1,4 +1,4 @@
-# MEJORAS · TaskFlow
+# MEJORAS · TaskFlowDB
 
 **Versión:** 0.6 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 a M-008 hechas; M-009 a M-015 pendientes
 
@@ -24,7 +24,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 
 | ID | Concepto | Estado |
 |---|---|---|
-| M-001 | Documentación inicial de TaskFlow | Hecha |
+| M-001 | Documentación inicial de TaskFlowDB | Hecha |
 | M-002 | Corregir las fuentes de datos documentadas de la vista Árbol | Hecha |
 | M-003 | Corregir el diagrama de estructura del mapa de vistas | Hecha |
 | M-004 | Aplicar el límite de 10 niveles también al mover tareas | Hecha |
@@ -104,7 +104,7 @@ a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12.
 - **M-006:** tipo documentación. Motivo: `ESPECIFICACION_FUNCIONAL.md`
   (sección 6) registra el error «Formato inválido», pero no el aviso que
   `sidebar.tsx` muestra al usuario: «El archivo no es un respaldo válido de
-  TaskFlow.». Resultado esperado: la sección 6 describa tanto el error interno
+  TaskFlowDB.». Resultado esperado: la sección 6 describa tanto el error interno
   como el mensaje visible. Archivos a tocar:
   `Docs/ESPECIFICACION_FUNCIONAL.md`. Verificación: importar un JSON sin
   `projects` o sin `tasks` y comprobar que aparece el aviso y que no se borran
@@ -139,7 +139,7 @@ a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12.
   relacionados dejan de describir la app como sin cuentas solo si así se acuerda.
 
 - **M-011:** origen PD-03. Motivo: no está definido dónde ni cómo se publicará
-  TaskFlow. Resultado esperado: decidir hosting, dominio y forma de publicación.
+  TaskFlowDB. Resultado esperado: decidir hosting, dominio y forma de publicación.
   No hay acuerdo todavía; `ARQUITECTURA.md` solo dice que el costo de hosting no
   está decidido. Verificación: la decisión queda en `DECISIONES.md` y se
   actualiza el costo en `ARQUITECTURA.md`.

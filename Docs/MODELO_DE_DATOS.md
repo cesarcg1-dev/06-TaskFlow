@@ -1,4 +1,4 @@
-# TaskFlow — Modelo de datos
+# TaskFlowDB — Modelo de datos
 
 **Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe el esquema real de Dexie
 

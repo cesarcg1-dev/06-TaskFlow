@@ -1,4 +1,4 @@
-# TaskFlow — Roadmap
+# TaskFlowDB — Roadmap
 
 **Versión:** 0.2 · **Fecha:** 19 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 pendiente de prueba en navegador
 
@@ -15,7 +15,7 @@ registran en `DECISIONES.md`.
 
 | Etapa | Trabajo | Listo cuando |
 |---|---|---|
-| 0. Documentación | Documentar qué hace y cómo está hecha TaskFlow | Los documentos de `Docs/` estén revisados |
+| 0. Documentación | Documentar qué hace y cómo está hecha TaskFlowDB | Los documentos de `Docs/` estén revisados |
 | 1. Verificación | Probar las reglas de la jerarquía, las cuatro vistas y el respaldo JSON | Cada regla de `ESPECIFICACION_FUNCIONAL.md` tenga una prueba que pase |
 | 2. Corrección | Atender los fallos encontrados en la verificación | No queden fallos que bloqueen el uso básico |
 | 3. Decisiones | Resolver los pendientes PD-01 a PD-06 | Cada pendiente tenga acuerdo o esté descartado |

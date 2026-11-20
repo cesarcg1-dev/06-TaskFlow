@@ -1,4 +1,4 @@
-# TaskFlow — Especificación funcional
+# TaskFlowDB — Especificación funcional
 
 **Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe el comportamiento actual del código
 
@@ -79,11 +79,11 @@ los datos.
 
 ## 6. Respaldo: exportar e importar
 
-- Exportar descarga `taskflow-backup-AAAA-MM-DD.json` con:
+- Exportar descarga `taskflowdb-backup-AAAA-MM-DD.json` con:
 
 ```json
 {
-  "app": "taskflow",
+  "app": "taskflowdb",
   "version": 1,
   "exportedAt": "2026-11-19T00:00:00.000Z",
   "projects": [],
@@ -93,7 +93,7 @@ los datos.
 
 - Importar exige que `projects` y `tasks` sean arreglos; si no, lanza
   «Formato inválido» y `Sidebar` muestra el aviso «El archivo no es un respaldo
-  válido de TaskFlow.».
+  válido de TaskFlowDB.».
 - La importación **reemplaza** todos los proyectos y tareas actuales.
 
 ## 7. Modo oscuro

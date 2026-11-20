@@ -198,7 +198,7 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
 
   exportData: async () => {
     const data = {
-      app: "taskflow",
+      app: "taskflowdb",
       version: 1,
       exportedAt: new Date().toISOString(),
       projects: get().projects,
@@ -208,7 +208,7 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `taskflow-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `taskflowdb-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
   },

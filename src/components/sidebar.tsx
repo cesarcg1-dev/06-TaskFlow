@@ -16,7 +16,7 @@ export default function Sidebar() {
       try {
         await importData(String(reader.result))
       } catch {
-        alert("El archivo no es un respaldo válido de TaskFlow.")
+        alert("El archivo no es un respaldo válido de TaskFlowDB.")
       }
     }
     reader.readAsText(file)
@@ -24,7 +24,7 @@ export default function Sidebar() {
 
   return (
     <aside className="flex w-56 shrink-0 flex-col border-r border-zinc-200 dark:border-zinc-800">
-      <div className="px-4 py-3 text-lg font-bold tracking-tight">TaskFlow</div>
+      <div className="px-4 py-3 text-lg font-bold tracking-tight">TaskFlowDB</div>
       <div className="px-3 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
         Proyectos
       </div>
