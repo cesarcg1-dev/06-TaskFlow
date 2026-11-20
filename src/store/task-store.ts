@@ -2,30 +2,44 @@
 
 import { create } from "zustand"
 import { repo } from "@/lib/pocketbase"
-import type { Project, Task } from "@/lib/types"
+import type { Family, Project, Task } from "@/lib/types"
 import { getChildren, getSubtreeIds, subtreeHeight } from "@/lib/utils"
 
 // profundidad 0-9 = 10 niveles de tareas
 export const MAX_DEPTH = 9
+
+// La misma paleta que usan los proyectos, también para las familias.
+export const FAMILY_COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7"]
 
 export type DropZone = "before" | "after" | "inside"
 
 interface TaskState {
   loaded: boolean
   error: string | null
+  families: Family[]
   projects: Project[]
   tasks: Task[]
   activeProjectId: string | null
   init: () => Promise<void>
   refresh: () => Promise<void>
-  addProject: (name: string) => Promise<void>
+  addFamily: (name: string) => Promise<void>
+  renameFamily: (id: string, name: string) => Promise<void>
+  setFamilyColor: (id: string, color: string) => Promise<void>
+  deleteFamily: (id: string) => Promise<void>
+  toggleFamilyHidden: (id: string) => Promise<void>
+  reorderFamily: (draggedId: string, targetId: string) => Promise<void>
+  addProject: (name: string, familyId?: string | null) => Promise<void>
   selectProject: (id: string) => void
+  moveProjectToFamily: (projectId: string, familyId: string | null) => Promise<void>
+  toggleProjectArchived: (id: string) => Promise<void>
+  deleteProject: (id: string) => Promise<void>
   addTask: (parentId: string | null, title?: string) => Promise<string>
   updateTask: (id: string, patch: Partial<Task>) => Promise<void>
   deleteTask: (id: string) => Promise<void>
   toggleCollapsed: (id: string) => Promise<void>
   moveTask: (draggedId: string, targetId: string, zone: DropZone) => Promise<void>
   exportData: () => Promise<void>
+  exportFamily: (id: string) => Promise<void>
   importData: (json: string) => Promise<void>
 }
 
@@ -79,193 +93,349 @@ async function seedTasks(projectId: string): Promise<void> {
   }
 }
 
-export const useTaskStore = create<TaskState>()((set, get) => ({
-  loaded: false,
-  error: null,
-  projects: [],
-  tasks: [],
-  activeProjectId: null,
+/** Un proyecto se ve si no está archivado y su familia (si tiene) no está oculta. */
+export function isProjectVisible(project: Project, families: Family[]): boolean {
+  if (project.archived) return false
+  if (!project.familyId) return true
+  const family = families.find((f) => f.id === project.familyId)
+  return family ? !family.hidden : true
+}
 
-  init: async () => {
-    try {
-      let projects = await repo.listProjects()
-      if (projects.length === 0) {
-        const proj = await repo.createProject({
-          name: "Personal",
-          color: "#6366f1",
-          createdAt: Date.now(),
+export function visibleProjects(projects: Project[], families: Family[]): Project[] {
+  return projects.filter((p) => isProjectVisible(p, families))
+}
+
+function firstVisibleId(
+  projects: Project[],
+  families: Family[],
+  current: string | null
+): string | null {
+  const visible = visibleProjects(projects, families)
+  if (current && visible.some((p) => p.id === current)) return current
+  return visible[0]?.id ?? null
+}
+
+function downloadJson(data: unknown, filename: string): void {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+export const useTaskStore = create<TaskState>()((set, get) => {
+  // Si el proyecto activo deja de verse (familia oculta, archivado o borrado),
+  // se pasa al primero visible.
+  const syncActive = () => {
+    const { projects, families, activeProjectId } = get()
+    const next = firstVisibleId(projects, families, activeProjectId)
+    if (next !== activeProjectId) set({ activeProjectId: next })
+  }
+
+  return {
+    loaded: false,
+    error: null,
+    families: [],
+    projects: [],
+    tasks: [],
+    activeProjectId: null,
+
+    init: async () => {
+      try {
+        let families = await repo.listFamilies()
+        let projects = await repo.listProjects()
+        if (projects.length === 0) {
+          const proj = await repo.createProject({
+            name: "Personal",
+            color: "#6366f1",
+            familyId: null,
+            archived: false,
+            createdAt: Date.now(),
+          })
+          await seedTasks(proj.id)
+          projects = [proj]
+        }
+        const tasks = await repo.listTasks()
+        set({
+          families,
+          projects,
+          tasks,
+          activeProjectId: firstVisibleId(projects, families, null),
+          loaded: true,
+          error: null,
         })
-        await seedTasks(proj.id)
-        projects = [proj]
+      } catch {
+        set({ loaded: true, error: "No se pudo conectar con PocketBase." })
       }
-      const tasks = await repo.listTasks()
-      set({
-        projects,
-        tasks,
-        activeProjectId: projects[0]?.id ?? null,
-        loaded: true,
-        error: null,
+    },
+
+    refresh: async () => {
+      const [families, projects, tasks] = await Promise.all([
+        repo.listFamilies(),
+        repo.listProjects(),
+        repo.listTasks(),
+      ])
+      set({ families, projects, tasks })
+      syncActive()
+    },
+
+    addFamily: async (name) => {
+      const families = get().families
+      await repo.createFamily({
+        name,
+        color: FAMILY_COLORS[families.length % FAMILY_COLORS.length],
+        position: families.length,
+        hidden: false,
+        createdAt: Date.now(),
       })
-    } catch {
-      set({ loaded: true, error: "No se pudo conectar con PocketBase." })
-    }
-  },
+      await get().refresh()
+    },
 
-  refresh: async () => {
-    const [tasks, projects] = await Promise.all([repo.listTasks(), repo.listProjects()])
-    set({ tasks, projects })
-  },
+    renameFamily: async (id, name) => {
+      await repo.updateFamily(id, { name })
+      await get().refresh()
+    },
 
-  addProject: async (name) => {
-    const colors = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7"]
-    const proj = await repo.createProject({
-      name,
-      color: colors[get().projects.length % colors.length],
-      createdAt: Date.now(),
-    })
-    set((s) => ({ projects: [...s.projects, proj], activeProjectId: proj.id }))
-  },
+    setFamilyColor: async (id, color) => {
+      await repo.updateFamily(id, { color })
+      await get().refresh()
+    },
 
-  selectProject: (id) => set({ activeProjectId: id }),
-
-  addTask: async (parentId, title = "Nueva tarea") => {
-    const { tasks, activeProjectId } = get()
-    if (!activeProjectId) return ""
-    const parent = parentId ? tasks.find((t) => t.id === parentId) : null
-    const depth = parent ? parent.depth + 1 : 0
-    if (depth > MAX_DEPTH) return ""
-    const siblings = getChildren(tasks, parentId, activeProjectId)
-    const created = await repo.createTask({
-      projectId: activeProjectId,
-      parentId,
-      title,
-      status: "todo",
-      startDate: null,
-      dueDate: null,
-      order: siblings.length,
-      depth,
-      collapsed: false,
-      createdAt: Date.now(),
-    })
-    if (parent?.collapsed) await repo.updateTask(parentId!, { collapsed: false })
-    await get().refresh()
-    return created.id
-  },
-
-  updateTask: async (id, patch) => {
-    await repo.updateTask(id, patch)
-    await get().refresh()
-  },
-
-  deleteTask: async (id) => {
-    const ids = getSubtreeIds(get().tasks, id)
-    await repo.deleteTasks(ids)
-    await get().refresh()
-  },
-
-  toggleCollapsed: async (id) => {
-    const t = get().tasks.find((x) => x.id === id)
-    if (!t) return
-    await repo.updateTask(id, { collapsed: !t.collapsed })
-    await get().refresh()
-  },
-
-  moveTask: async (draggedId, targetId, zone) => {
-    const { tasks } = get()
-    const dragged = tasks.find((t) => t.id === draggedId)
-    const target = tasks.find((t) => t.id === targetId)
-    if (!dragged || !target || draggedId === targetId) return
-    if (getSubtreeIds(tasks, draggedId).includes(targetId)) return // no dentro de sí mismo
-
-    let newParentId: string | null = target.parentId
-    let newOrder = target.order
-
-    if (zone === "inside") {
-      // límite de 10 niveles: depth del hijo + altura del subárbol arrastrado
-      if (target.depth + 1 + subtreeHeight(tasks, draggedId) > MAX_DEPTH) return
-      newParentId = target.id
-      newOrder = tasks.filter((t) => t.parentId === target.id).length
-    } else {
-      // como hermano, la raíz arrastrada queda en la profundidad del destino
-      if (target.depth + subtreeHeight(tasks, draggedId) > MAX_DEPTH) return
-      const siblings = getChildren(tasks, target.parentId, target.projectId).filter((t) => t.id !== draggedId)
-      const idx = siblings.findIndex((t) => t.id === targetId)
-      const insertAt = zone === "before" ? idx : idx + 1
-      siblings.splice(insertAt, 0, dragged)
-      for (let i = 0; i < siblings.length; i++) await repo.updateTask(siblings[i].id, { order: i })
-      newOrder = insertAt
-    }
-
-    const newDepth = newParentId ? (tasks.find((t) => t.id === newParentId)?.depth ?? 0) + 1 : 0
-    await repo.updateTask(draggedId, { parentId: newParentId, order: newOrder, depth: newDepth })
-
-    // propagar el cambio de profundidad a todo el subárbol
-    const delta = newDepth - dragged.depth
-    if (delta !== 0) {
-      for (const id of getSubtreeIds(tasks, draggedId)) {
-        if (id === draggedId) continue
-        const t = tasks.find((x) => x.id === id)
-        if (t) await repo.updateTask(id, { depth: t.depth + delta })
+    deleteFamily: async (id) => {
+      const projects = get().projects
+      for (const p of projects) {
+        if (p.familyId === id) await repo.updateProject(p.id, { familyId: null })
       }
-    }
-    await get().refresh()
-  },
+      await repo.deleteFamily(id)
+      await get().refresh()
+    },
 
-  exportData: async () => {
-    const data = {
-      app: "taskflowdb",
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      projects: get().projects,
-      tasks: get().tasks,
-    }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `taskflowdb-backup-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-  },
+    toggleFamilyHidden: async (id) => {
+      const family = get().families.find((f) => f.id === id)
+      if (!family) return
+      await repo.updateFamily(id, { hidden: !family.hidden })
+      await get().refresh()
+    },
 
-  importData: async (json) => {
-    const data = JSON.parse(json)
-    if (!Array.isArray(data.projects) || !Array.isArray(data.tasks)) {
-      throw new Error("Formato inválido")
-    }
-    await repo.clearTasks()
-    await repo.clearProjects()
+    reorderFamily: async (draggedId, targetId) => {
+      const families = [...get().families]
+      const from = families.findIndex((f) => f.id === draggedId)
+      const to = families.findIndex((f) => f.id === targetId)
+      if (from < 0 || to < 0 || from === to) return
+      const [moved] = families.splice(from, 1)
+      families.splice(to, 0, moved)
+      for (let i = 0; i < families.length; i++) {
+        if (families[i].position !== i) await repo.updateFamily(families[i].id, { position: i })
+      }
+      await get().refresh()
+    },
 
-    // Los ids cambian en PocketBase: se reescriben las referencias del respaldo.
-    const projectIds = new Map<string, string>()
-    for (const p of data.projects) {
-      const created = await repo.createProject({
-        name: p.name,
-        color: p.color,
-        createdAt: p.createdAt ?? Date.now(),
+    addProject: async (name, familyId = null) => {
+      const proj = await repo.createProject({
+        name,
+        color: FAMILY_COLORS[get().projects.length % FAMILY_COLORS.length],
+        familyId,
+        archived: false,
+        createdAt: Date.now(),
       })
-      projectIds.set(p.id, created.id)
-    }
+      set((s) => ({ projects: [...s.projects, proj], activeProjectId: proj.id }))
+    },
 
-    const taskIds = new Map<string, string>()
-    const ordenadas = [...data.tasks].sort((a, b) => (a.depth ?? 0) - (b.depth ?? 0))
-    for (const t of ordenadas) {
+    selectProject: (id) => set({ activeProjectId: id }),
+
+    moveProjectToFamily: async (projectId, familyId) => {
+      await repo.updateProject(projectId, { familyId })
+      await get().refresh()
+    },
+
+    toggleProjectArchived: async (id) => {
+      const project = get().projects.find((p) => p.id === id)
+      if (!project) return
+      await repo.updateProject(id, { archived: !project.archived })
+      await get().refresh()
+    },
+
+    deleteProject: async (id) => {
+      const { projects, tasks } = get()
+      if (!projects.some((p) => p.id === id)) return
+      await repo.deleteTasks(tasks.filter((t) => t.projectId === id).map((t) => t.id))
+      await repo.deleteProject(id)
+      await get().refresh()
+    },
+
+    addTask: async (parentId, title = "Nueva tarea") => {
+      const { tasks, activeProjectId } = get()
+      if (!activeProjectId) return ""
+      const parent = parentId ? tasks.find((t) => t.id === parentId) : null
+      const depth = parent ? parent.depth + 1 : 0
+      if (depth > MAX_DEPTH) return ""
+      const siblings = getChildren(tasks, parentId, activeProjectId)
       const created = await repo.createTask({
-        projectId: projectIds.get(t.projectId) ?? "",
-        parentId: t.parentId ? taskIds.get(t.parentId) ?? null : null,
-        title: t.title,
-        status: t.status ?? "todo",
-        startDate: t.startDate ?? null,
-        dueDate: t.dueDate ?? null,
-        order: t.order ?? 0,
-        depth: t.depth ?? 0,
-        collapsed: t.collapsed ?? false,
-        createdAt: t.createdAt ?? Date.now(),
+        projectId: activeProjectId,
+        parentId,
+        title,
+        status: "todo",
+        startDate: null,
+        dueDate: null,
+        order: siblings.length,
+        depth,
+        collapsed: false,
+        createdAt: Date.now(),
       })
-      taskIds.set(t.id, created.id)
-    }
+      if (parent?.collapsed) await repo.updateTask(parentId!, { collapsed: false })
+      await get().refresh()
+      return created.id
+    },
 
-    set({ activeProjectId: projectIds.get(data.projects[0]?.id) ?? null })
-    await get().refresh()
-  },
-}))
+    updateTask: async (id, patch) => {
+      await repo.updateTask(id, patch)
+      await get().refresh()
+    },
+
+    deleteTask: async (id) => {
+      const ids = getSubtreeIds(get().tasks, id)
+      await repo.deleteTasks(ids)
+      await get().refresh()
+    },
+
+    toggleCollapsed: async (id) => {
+      const t = get().tasks.find((x) => x.id === id)
+      if (!t) return
+      await repo.updateTask(id, { collapsed: !t.collapsed })
+      await get().refresh()
+    },
+
+    moveTask: async (draggedId, targetId, zone) => {
+      const { tasks } = get()
+      const dragged = tasks.find((t) => t.id === draggedId)
+      const target = tasks.find((t) => t.id === targetId)
+      if (!dragged || !target || draggedId === targetId) return
+      if (getSubtreeIds(tasks, draggedId).includes(targetId)) return // no dentro de sí mismo
+
+      let newParentId: string | null = target.parentId
+      let newOrder = target.order
+
+      if (zone === "inside") {
+        // límite de 10 niveles: depth del hijo + altura del subárbol arrastrado
+        if (target.depth + 1 + subtreeHeight(tasks, draggedId) > MAX_DEPTH) return
+        newParentId = target.id
+        newOrder = tasks.filter((t) => t.parentId === target.id).length
+      } else {
+        // como hermano, la raíz arrastrada queda en la profundidad del destino
+        if (target.depth + subtreeHeight(tasks, draggedId) > MAX_DEPTH) return
+        const siblings = getChildren(tasks, target.parentId, target.projectId).filter((t) => t.id !== draggedId)
+        const idx = siblings.findIndex((t) => t.id === targetId)
+        const insertAt = zone === "before" ? idx : idx + 1
+        siblings.splice(insertAt, 0, dragged)
+        for (let i = 0; i < siblings.length; i++) await repo.updateTask(siblings[i].id, { order: i })
+        newOrder = insertAt
+      }
+
+      const newDepth = newParentId ? (tasks.find((t) => t.id === newParentId)?.depth ?? 0) + 1 : 0
+      await repo.updateTask(draggedId, { parentId: newParentId, order: newOrder, depth: newDepth })
+
+      // propagar el cambio de profundidad a todo el subárbol
+      const delta = newDepth - dragged.depth
+      if (delta !== 0) {
+        for (const id of getSubtreeIds(tasks, draggedId)) {
+          if (id === draggedId) continue
+          const t = tasks.find((x) => x.id === id)
+          if (t) await repo.updateTask(id, { depth: t.depth + delta })
+        }
+      }
+      await get().refresh()
+    },
+
+    exportData: async () => {
+      const { families, projects, tasks } = get()
+      downloadJson(
+        {
+          app: "taskflowdb",
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          families,
+          projects,
+          tasks,
+        },
+        `taskflowdb-backup-${new Date().toISOString().slice(0, 10)}.json`
+      )
+    },
+
+    exportFamily: async (id) => {
+      const { families, projects, tasks } = get()
+      const family = families.find((f) => f.id === id)
+      if (!family) return
+      const projectIds = new Set(projects.filter((p) => p.familyId === id).map((p) => p.id))
+      const slug = family.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "familia"
+      downloadJson(
+        {
+          app: "taskflowdb",
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          families: [family],
+          projects: projects.filter((p) => projectIds.has(p.id)),
+          tasks: tasks.filter((t) => projectIds.has(t.projectId)),
+        },
+        `taskflowdb-familia-${slug}-${new Date().toISOString().slice(0, 10)}.json`
+      )
+    },
+
+    importData: async (json) => {
+      const data = JSON.parse(json)
+      if (!Array.isArray(data.projects) || !Array.isArray(data.tasks)) {
+        throw new Error("Formato inválido")
+      }
+      const familiesData = Array.isArray(data.families) ? data.families : []
+      await repo.clearTasks()
+      await repo.clearProjects()
+      await repo.clearFamilies()
+
+      // Los ids cambian en PocketBase: se reescriben las referencias del respaldo.
+      const familyIds = new Map<string, string>()
+      for (const f of familiesData) {
+        const created = await repo.createFamily({
+          name: f.name,
+          color: f.color ?? FAMILY_COLORS[0],
+          position: f.position ?? familyIds.size,
+          hidden: f.hidden ?? false,
+          createdAt: f.createdAt ?? Date.now(),
+        })
+        familyIds.set(f.id, created.id)
+      }
+
+      const projectIds = new Map<string, string>()
+      for (const p of data.projects) {
+        const created = await repo.createProject({
+          name: p.name,
+          color: p.color ?? FAMILY_COLORS[0],
+          familyId: p.familyId ? familyIds.get(p.familyId) ?? null : null,
+          archived: p.archived ?? false,
+          createdAt: p.createdAt ?? Date.now(),
+        })
+        projectIds.set(p.id, created.id)
+      }
+
+      const taskIds = new Map<string, string>()
+      const ordenadas = [...data.tasks].sort((a, b) => (a.depth ?? 0) - (b.depth ?? 0))
+      for (const t of ordenadas) {
+        const created = await repo.createTask({
+          projectId: projectIds.get(t.projectId) ?? "",
+          parentId: t.parentId ? taskIds.get(t.parentId) ?? null : null,
+          title: t.title,
+          status: t.status ?? "todo",
+          startDate: t.startDate ?? null,
+          dueDate: t.dueDate ?? null,
+          order: t.order ?? 0,
+          depth: t.depth ?? 0,
+          collapsed: t.collapsed ?? false,
+          createdAt: t.createdAt ?? Date.now(),
+        })
+        taskIds.set(t.id, created.id)
+      }
+
+      await get().refresh()
+    },
+  }
+})

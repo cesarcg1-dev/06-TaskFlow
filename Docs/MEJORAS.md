@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 1.0 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 y M-017 a M-019 hechas; M-009 a M-014, M-016 y M-020 pendientes
+**Versión:** 1.1 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-019 hechas; M-009 a M-014 y M-020 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -39,7 +39,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-013 | Control de versiones y validación al importar JSON | Pendiente |
 | M-014 | Decidir si las vistas tienen URL propia o historial | Pendiente |
 | M-015 | Integrar PocketBase como backend de TaskFlowDB | Hecha |
-| M-016 | Familias de proyectos en la barra lateral | Pendiente |
+| M-016 | Familias de proyectos en la barra lateral | Hecha |
 | M-017 | Corregir quién genera el id de las tareas | Hecha |
 | M-018 | Corregir el límite citado en un comentario de `utils.ts` | Hecha |
 | M-019 | Documentar el aviso de conexión de PocketBase | Hecha |
@@ -51,7 +51,7 @@ Las mejoras M-002 a M-008 se resolvieron el 19 de noviembre de 2026. Cada nota
 conserva el motivo y la verificación originales. M-009 a M-014 vienen de PD-01
 a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12 y
 se ejecutó el 19 de noviembre de 2026. M-016 a M-020 fueron pedidas por César
-el 20 de noviembre de 2026; M-017 a M-019 se ejecutaron ese mismo día.
+el 20 de noviembre de 2026; M-016 a M-019 se ejecutaron ese mismo día.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -204,15 +204,33 @@ el 20 de noviembre de 2026; M-017 a M-019 se ejecutaron ese mismo día.
   ocultar un grupo, ni borrarlo, y tampoco hay forma de borrar un proyecto.
   Resultado esperado: crear familias de proyectos, verlas en la barra lateral,
   ocultarlas y borrarlas. Al ocultar, solo cambia lo que se ve; al borrar, se
-  decide qué pasa con los proyectos que contiene. Archivos a tocar:
-  `src/components/sidebar.tsx`, `src/store/task-store.ts`,
-  `src/lib/pocketbase.ts`, `pb_migrations/`, `Docs/MODELO_DE_DATOS.md`,
-  `Docs/ESPECIFICACION_FUNCIONAL.md` y `Docs/SITE-MAP.md`. Pendiente de decidir:
-  si un proyecto puede pertenecer a más de una familia y si borrar una familia
-  borra sus proyectos o solo la agrupación. No se implementa hasta que César lo
-  pida. Verificación: crear una familia, asignarle dos proyectos, ocultarla y
-  comprobar que sus tareas siguen en PocketBase; borrarla y comprobar el efecto;
-  recargar con Ctrl+F5 para confirmar que los cambios persisten.
+  decide qué pasa con los proyectos que contiene.
+
+  Acuerdos de César del 20 de noviembre de 2026: un proyecto pertenece a una
+  sola familia o a «Sin familia»; borrar una familia deja sus proyectos sin
+  familia y conserva sus tareas; el chevron abre o cierra la lista y el botón
+  de ojo oculta la familia también en Árbol, Kanban, Gantt y Calendario;
+  archivar oculta y conserva; las familias se guardan en PocketBase; cada
+  familia tiene botón de exportación; los proyectos sin familia quedan en un
+  grupo fijo; renombrar es con doble clic o lápiz; mover un proyecto es
+  arrastrándolo a la familia; borrar proyecto pide confirmación; las familias
+  tienen color de la paleta de seis y se reordenan arrastrando; si el proyecto
+  activo queda oculto se pasa al primero visible; importar crea las familias
+  del respaldo.
+
+  Resolución: nueva migración `1795050000_families.js` con la colección
+  `families` y los campos `familyId` y `archived` en `projects`. La barra lateral
+  muestra las familias con chevron, color, contador, ojo, lápiz, descarga,
+  papelera y botón +; el grupo «Sin familia» queda al final. El store agregó
+  doce acciones y exporta e importa `families` en versión 2 del JSON.
+  Archivos tocados: `pb_migrations/1795050000_families.js`, `src/lib/types.ts`,
+  `src/lib/pocketbase.ts`, `src/store/task-store.ts`,
+  `src/components/sidebar.tsx`, `Docs/MODELO_DE_DATOS.md`,
+  `Docs/ESPECIFICACION_FUNCIONAL.md`, `Docs/SITE-MAP.md`, `Docs/MEJORAS.md`,
+  `Docs/ROADMAP.md` y `Docs/CHANGELOG.md`. Verificación: `npm run build` pasó;
+  falta la prueba en navegador con Ctrl+F5 (crear, renombrar, colorear,
+  reordenar, ocultar, archivar, mover, exportar, borrar y recargar). Para que
+  la migración se aplique hay que reiniciar PocketBase.
 
 - **M-017:** petición de César del 20 de noviembre de 2026. Tipo documentación.
   Motivo: `Docs/ESPECIFICACION_FUNCIONAL.md` línea 27 afirma que el `id` se

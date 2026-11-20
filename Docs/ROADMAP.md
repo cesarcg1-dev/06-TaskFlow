@@ -1,6 +1,6 @@
 # TaskFlowDB — Roadmap
 
-**Versión:** 0.5 · **Fecha:** 20 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 con pruebas parciales; M-015, M-017 a M-019 hechas
+**Versión:** 0.6 · **Fecha:** 20 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 con pruebas parciales; M-015 a M-019 hechas
 
 Cada etapa termina cuando se cumple su condición. Los temas sin decidir se
 registran en `DECISIONES.md`.
@@ -32,12 +32,14 @@ Situación al 20 de noviembre de 2026:
   probar la jerarquía de 10 niveles y las cuatro vistas.
 - **Etapa 2:** completada para las mejoras M-002 a M-008.
 - **Etapa 3:** pendiente; PD-01 a PD-06 siguen sin acuerdo en `DECISIONES.md`.
-- **Etapa 4:** en curso; M-001 a M-008, M-015 y M-017 a M-019 figuran como
-  `Hecha` en `MEJORAS.md`.
+- **Etapa 4:** en curso; M-001 a M-008 y M-015 a M-019 figuran como `Hecha` en
+  `MEJORAS.md`.
 - **Trabajo TaskFlowDB:** M-015 migró la capa de datos a PocketBase y quedó
-  verificada en navegador. M-017 a M-019 corrigieron tres textos desactualizados.
-  Siguen pendientes el inicio de sesión (M-010), las mejoras M-016 y M-020, y
-  decidir el alojamiento (M-011).
+  verificada en navegador. M-016 agregó familias de proyectos en la barra
+  lateral; M-017 a M-019 corrigieron tres textos desactualizados. Siguen
+  pendientes el inicio de sesión (M-010), la mejora M-020 y decidir el
+  alojamiento (M-011). M-016 necesita prueba en navegador y reiniciar PocketBase
+  para aplicar su migración.
 
 ## Regla de avance
 

@@ -1,6 +1,6 @@
 # TaskFlowDB — Mapa de vistas
 
-**Versión:** 0.2 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe la estructura actual
+**Versión:** 0.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe la estructura actual
 
 ## Índice
 
@@ -31,12 +31,19 @@ activa se guarda en el estado local del componente `App`.
 | Componente | Archivo | Función |
 |---|---|---|
 | `App` | `src/components/app.tsx` | Carga los datos, controla la vista activa y el tema |
-| `Sidebar` | `src/components/sidebar.tsx` | Proyectos, exportar e importar |
+| `Sidebar` | `src/components/sidebar.tsx` | Familias y proyectos, archivar, exportar e importar |
 | `TopBar` | `src/components/topbar.tsx` | Cambiar de vista y botón de modo oscuro |
 
 Mientras cargan los datos se muestra el texto «Cargando…». Si PocketBase no
 responde, se muestra «No se pudo conectar con PocketBase.» y una pista para
 revisar la dirección de `.env.local`.
+
+La barra lateral organiza los proyectos en familias. Cada familia muestra una
+cabecera con chevron, color, nombre, contador y controles para renombrar,
+ocultar, exportar y borrar; el grupo fijo «Sin familia» queda al final. Los
+proyectos se pueden archivar, restaurar desde «Ver archivados», borrar y
+arrastrar entre familias. Las familias también se pueden reordenar arrastrando
+su cabecera.
 
 ## 3. Vistas
 
@@ -54,5 +61,6 @@ Los componentes visuales reutilizables están en `src/components/ui/`
 
 - La vista activa cambia desde `TopBar`; el valor se guarda en `useState` dentro
   de `App` y vuelve a Árbol al recargar la página.
-- El proyecto activo se elige en `Sidebar` y vive en `useTaskStore`.
+- El proyecto activo se elige en `Sidebar` y vive en `useTaskStore`. Si su
+  familia se oculta o el proyecto se archiva, se selecciona el primero visible.
 - No hay historial ni enlaces profundos a una vista o proyecto (ver PD-06).

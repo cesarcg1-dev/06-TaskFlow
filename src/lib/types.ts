@@ -1,9 +1,20 @@
 export type TaskStatus = "todo" | "in-progress" | "done"
 
+export interface Family {
+  id: string
+  name: string
+  color: string
+  position: number
+  hidden: boolean
+  createdAt: number
+}
+
 export interface Project {
   id: string
   name: string
   color: string
+  familyId: string | null
+  archived: boolean
   createdAt: number
 }
 

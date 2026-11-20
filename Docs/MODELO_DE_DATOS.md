@@ -1,29 +1,48 @@
 # TaskFlowDB — Modelo de datos
 
-**Versión:** 0.2 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe las colecciones de PocketBase
+**Versión:** 0.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe las colecciones de PocketBase
 
 ## Índice
 
 - [1. Almacenamiento](#1-almacenamiento)
-- [2. Colección `projects`](#2-colección-projects)
-- [3. Colección `tasks`](#3-colección-tasks)
-- [4. Índices](#4-índices)
-- [5. Formato de respaldo](#5-formato-de-respaldo)
+- [2. Colección `families`](#2-colección-families)
+- [3. Colección `projects`](#3-colección-projects)
+- [4. Colección `tasks`](#4-colección-tasks)
+- [5. Índices](#5-índices)
+- [6. Formato de respaldo](#6-formato-de-respaldo)
 
 ## 1. Almacenamiento
 
-PocketBase guarda los datos en SQLite. El esquema se declara en
-`pb_migrations/1795046400_init_collections.js` y se aplica al iniciar el
-servidor. Los datos quedan en `TaskFlowDB/pocketbase/pb_data`, fuera del repo.
+PocketBase guarda los datos en SQLite. El esquema inicial está en
+`pb_migrations/1795046400_init_collections.js` y el de las familias en
+`pb_migrations/1795050000_families.js`; se aplica al iniciar el servidor. Los
+datos quedan en `TaskFlowDB/pocketbase/pb_data`, fuera del repo.
 
 El cliente usa `src/lib/pocketbase.ts`: `pb` es la instancia del SDK y `repo`
 expone las operaciones. Los tipos del cliente siguen en `src/lib/types.ts`.
 
 Los ids los asigna PocketBase (15 caracteres), no `crypto.randomUUID`. Al
-importar un respaldo se reescriben las referencias `projectId` y `parentId` con
-los ids nuevos.
+importar un respaldo se reescriben las referencias `familyId`, `projectId` y
+`parentId` con los ids nuevos.
 
-## 2. Colección `projects`
+## 2. Colección `families`
+
+Definida como `Family` en `src/lib/types.ts`.
+
+| Campo en PocketBase | Tipo | Cliente | Descripción |
+|---|---|---|---|
+| `id` | text (clave) | `id` | Generado por PocketBase |
+| `name` | text, requerido, máx. 200 | `name` | Nombre de la familia |
+| `color` | text, requerido, máx. 20 | `color` | Color hexadecimal de la paleta de seis |
+| `position` | number | `position` | Orden entre familias; 0 es válido |
+| `hidden` | bool | `hidden` | Si sus proyectos están ocultos en las vistas |
+| `createdAt` | number, requerido | `createdAt` | Marca de tiempo de creación |
+
+Un proyecto pertenece a una sola familia o a ninguna: en ese caso queda en el
+grupo fijo «Sin familia». Al borrar una familia, sus proyectos conservan sus
+tareas y quedan con `familyId` vacío.
+
+## 3. Colección `projects`
 
 Definida como `Project` en `src/lib/types.ts`.
 
@@ -32,9 +51,11 @@ Definida como `Project` en `src/lib/types.ts`.
 | `id` | text (clave) | `id` | Generado por PocketBase |
 | `name` | text, requerido, máx. 200 | `name` | Nombre del proyecto |
 | `color` | text, requerido, máx. 20 | `color` | Color hexadecimal |
+| `familyId` | text, máx. 100 | `familyId: string \| null` | Familia; `""` en PocketBase se lee como `null` |
+| `archived` | bool | `archived` | Si el proyecto está archivado |
 | `createdAt` | number, requerido | `createdAt` | Marca de tiempo de creación |
 
-## 3. Colección `tasks`
+## 4. Colección `tasks`
 
 Definida como `Task` en `src/lib/types.ts`.
 
@@ -52,28 +73,33 @@ Definida como `Task` en `src/lib/types.ts`.
 | `collapsed` | bool | `collapsed` | Hijos ocultos en el Árbol |
 | `createdAt` | number, requerido | `createdAt` | Marca de tiempo de creación |
 
-`order` y `depth` no son requeridos en PocketBase: si lo fueran, un `0` se
-consideraría «vacío» y las tareas raíz no se podrían crear.
+`order`, `depth` y `position` no son requeridos: si lo fueran, un `0` se
+consideraría «vacío» y las tareas raíz o la primera familia no se podrían crear.
 
-## 4. Índices
+## 5. Índices
 
-Creados por la migración:
+Creados por las migraciones:
 
 ```
+CREATE INDEX idx_families_name ON families (name)
 CREATE INDEX idx_projects_name ON projects (name)
 CREATE INDEX idx_tasks_project_parent ON tasks (projectId, parentId)
 CREATE INDEX idx_tasks_project_order ON tasks (projectId, `order`)
 ```
 
-No hay campos de relación (`relation`) ni cascadas: `projectId` y `parentId`
-son texto. La integridad de la jerarquía depende del store, igual que antes.
+No hay campos de relación (`relation`) ni cascadas: `familyId`, `projectId` y
+`parentId` son texto. La integridad depende del store, igual que antes.
 `getChildren` sigue filtrando el arreglo en memoria.
 
-## 5. Formato de respaldo
+## 6. Formato de respaldo
 
-`exportData` genera un JSON con `app`, `version`, `exportedAt`, `projects` y
-`tasks`, con los tipos del cliente (`null` en fechas y padre). `importData`
-valida que `projects` y `tasks` sean arreglos, limpia las dos colecciones
-remotas, crea los proyectos y luego las tareas ordenadas por `depth`, y
+`exportData` genera un JSON versión 2 con `app`, `version`, `exportedAt`,
+`families`, `projects` y `tasks`, con los tipos del cliente (`null` en fechas,
+padre y familia). `exportFamily` usa el mismo formato, pero solo incluye una
+familia, sus proyectos y las tareas de esos proyectos.
+
+`importData` valida que `projects` y `tasks` sean arreglos, acepta respaldos
+versión 1 sin `families`, limpia las tres colecciones remotas, crea primero las
+familias, luego los proyectos y por último las tareas ordenadas por `depth`, y
 reescribe los ids para conservar la jerarquía. Reemplaza todo el contenido
 (ver PD-05).

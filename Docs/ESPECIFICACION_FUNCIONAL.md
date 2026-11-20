@@ -1,6 +1,6 @@
 # TaskFlowDB — Especificación funcional
 
-**Versión:** 0.2 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe el comportamiento actual del código
+**Versión:** 0.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe el comportamiento actual del código
 
 ## Índice
 
@@ -12,13 +12,16 @@
 - [6. Respaldo: exportar e importar](#6-respaldo-exportar-e-importar)
 - [7. Modo oscuro](#7-modo-oscuro)
 - [8. Primer arranque](#8-primer-arranque)
+- [9. Familias de proyectos](#9-familias-de-proyectos)
 
 ## 1. Proyectos
 
 - Se pueden crear proyectos y elegir cuál está activo.
-- Cada proyecto tiene `id`, `name`, `color` y `createdAt`.
+- Cada proyecto tiene `id`, `name`, `color`, `familyId`, `archived` y `createdAt`.
 - El color se asigna de una lista de seis colores según cuántos proyectos existan.
 - Las tareas pertenecen a un proyecto; las vistas muestran solo el proyecto activo.
+- Un proyecto pertenece a una sola familia o al grupo fijo «Sin familia».
+  Archivarlo lo oculta sin borrar sus tareas.
 
 ## 2. Tareas
 
@@ -65,6 +68,10 @@ En la vista Árbol, al soltar una tarea sobre otra hay tres zonas:
 
 En Kanban, arrastrar una tarjeta entre columnas cambia su `status`.
 
+En la barra lateral, arrastrar una familia sobre otra cambia su orden, y
+arrastrar un proyecto sobre una familia lo mueve a esa familia. Soltar un
+proyecto sobre «Sin familia» lo deja sin familia.
+
 ## 5. Vistas
 
 | Vista | Qué muestra |
@@ -75,7 +82,8 @@ En Kanban, arrastrar una tarjeta entre columnas cambia su `status`.
 | Calendario | Tareas agrupadas por fecha de vencimiento |
 
 Las cuatro vistas leen y escriben el mismo estado. Cambiar de vista no cambia
-los datos.
+los datos. Solo se ven los proyectos activos: los archivados y los de familias
+ocultas quedan fuera de las cuatro vistas.
 
 ## 6. Respaldo: exportar e importar
 
@@ -84,17 +92,21 @@ los datos.
 ```json
 {
   "app": "taskflowdb",
-  "version": 1,
-  "exportedAt": "2026-11-19T00:00:00.000Z",
+  "version": 2,
+  "exportedAt": "2026-11-20T00:00:00.000Z",
+  "families": [],
   "projects": [],
   "tasks": []
 }
 ```
 
+- El botón de descarga de cada familia genera
+  `taskflowdb-familia-<nombre>-AAAA-MM-DD.json` con el mismo formato, pero
+  solo esa familia, sus proyectos y las tareas de esos proyectos.
 - Importar exige que `projects` y `tasks` sean arreglos; si no, lanza
   «Formato inválido» y `Sidebar` muestra el aviso «El archivo no es un respaldo
-  válido de TaskFlowDB.».
-- La importación **reemplaza** todos los proyectos y tareas actuales.
+  válido de TaskFlowDB.». Acepta respaldos versión 1 sin `families`.
+- La importación **reemplaza** todas las familias, proyectos y tareas.
 
 ## 7. Modo oscuro
 
@@ -103,6 +115,27 @@ los datos.
 
 ## 8. Primer arranque
 
-Si no hay proyectos guardados, la app crea uno llamado **Personal** con tareas
-de ejemplo, entre ellas una rama que llega al sexto nivel, dentro del límite
-de diez.
+Si no hay proyectos guardados, la app crea uno llamado **Personal**, sin
+familia, con tareas de ejemplo, entre ellas una rama que llega al sexto nivel,
+dentro del límite de diez.
+
+## 9. Familias de proyectos
+
+- Se crean con el campo «Nueva familia» y su botón +. El color sale de la
+  paleta de seis colores; un clic en el punto de color lo cambia.
+- Doble clic en el nombre, o el botón de lápiz, permite renombrar. Enter guarda
+  y Escape cancela.
+- El chevron abre o cierra la lista en la barra lateral; no afecta a las vistas.
+- El botón de ojo oculta o muestra **todos** los proyectos de la familia en la
+  barra lateral, el Árbol, Kanban, Gantt y Calendario. El estado se guarda en
+  PocketBase, así que persiste al recargar con Ctrl+F5. «Sin familia» no se
+  puede ocultar.
+- Si el proyecto activo queda oculto, la app pasa al primero que sigue visible.
+- Borrar una familia pide confirmación: la agrupación desaparece y sus
+  proyectos quedan en «Sin familia» con sus tareas intactas.
+- Cada familia tiene un botón + para crear un proyecto dentro de ella; «Sin
+  familia» tiene el suyo. El formulario inferior también crea en «Sin familia».
+- Archivar un proyecto lo oculta sin borrarlo; «Ver archivados» lo muestra para
+  poder restaurarlo. Borrar un proyecto pide confirmación y elimina también sus
+  tareas.
+- Cada familia tiene un botón de descarga para exportar solo ella.
