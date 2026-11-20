@@ -33,8 +33,9 @@ migrate((app) => {
       { name: "status", type: "select", required: true, maxSelect: 1, values: ["todo", "in-progress", "done"] },
       { name: "startDate", type: "text", required: false, max: 10 },
       { name: "dueDate", type: "text", required: false, max: 10 },
-      { name: "order", type: "number", required: true },
-      { name: "depth", type: "number", required: true },
+      // PocketBase considera 0 como "blank" en campos requeridos; las raíces usan 0.
+      { name: "order", type: "number", required: false },
+      { name: "depth", type: "number", required: false },
       { name: "collapsed", type: "bool", required: false },
       { name: "createdAt", type: "number", required: true },
     ],

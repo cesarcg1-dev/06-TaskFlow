@@ -1,7 +1,7 @@
 "use client"
 
 import { create } from "zustand"
-import { db } from "@/lib/db"
+import { repo } from "@/lib/pocketbase"
 import type { Project, Task } from "@/lib/types"
 import { getChildren, getSubtreeIds, subtreeHeight } from "@/lib/utils"
 
@@ -12,6 +12,7 @@ export type DropZone = "before" | "after" | "inside"
 
 interface TaskState {
   loaded: boolean
+  error: string | null
   projects: Project[]
   tasks: Task[]
   activeProjectId: string | null
@@ -28,84 +29,100 @@ interface TaskState {
   importData: (json: string) => Promise<void>
 }
 
-function uuid() {
-  return crypto.randomUUID()
+const DAY = 86400000
+
+type SeedSpec = {
+  key: string
+  parentKey: string | null
+  depth: number
+  order: number
+  title: string
+  extra?: Partial<Task>
 }
 
-// Datos de ejemplo para el primer arranque (incluye una rama de 6 niveles dentro del límite de 10)
-const DAY = 86400000
-function seedTasks(projectId: string): Task[] {
+// Datos de ejemplo del primer arranque: una rama de 6 niveles, dentro del límite de 10.
+// Las claves locales se cambian por los ids que asigna PocketBase.
+async function seedTasks(projectId: string): Promise<void> {
   const now = Date.now()
   const d = (offset: number) => new Date(now + offset * DAY).toISOString().slice(0, 10)
-  const mk = (
-    id: string,
-    parentId: string | null,
-    depth: number,
-    order: number,
-    title: string,
-    extra: Partial<Task> = {}
-  ): Task => ({
-    id,
-    projectId,
-    parentId,
-    depth,
-    order,
-    title,
-    status: "todo",
-    startDate: null,
-    dueDate: null,
-    collapsed: false,
-    createdAt: now,
-    ...extra,
-  })
-  return [
-    mk("s1", null, 0, 0, "Planificar lanzamiento"),
-    mk("s1a", "s1", 1, 0, "Definir alcance y objetivos"),
-    mk("s1a1", "s1a", 2, 0, "Escribir documento de requisitos", { dueDate: d(3) }),
-    mk("s1a2", "s1a", 2, 1, "Revisar con el equipo", { dueDate: d(5) }),
-    mk("s1b", "s1", 1, 1, "Crear wireframes", { startDate: d(2), dueDate: d(7), status: "in-progress" }),
-    mk("s2", null, 0, 1, "Preparar presentación", { startDate: d(4), dueDate: d(9) }),
-    mk("s3", null, 0, 2, "Comprar dominio", { dueDate: d(1), status: "done" }),
-    mk("s4", null, 0, 3, "Definir identidad visual"),
-    mk("s4a", "s4", 1, 0, "Elegir paleta de colores"),
-    mk("s4a1", "s4a", 2, 0, "Probar combinaciones en la app"),
-    mk("s4a1a", "s4a1", 3, 0, "Ajustar contraste en modo oscuro"),
-    mk("s4a1a1", "s4a1a", 4, 0, "Validar accesibilidad"),
-    mk("s4a1a1a", "s4a1a1", 5, 0, "Capturas de evidencia"),
+  const specs: SeedSpec[] = [
+    { key: "s1", parentKey: null, depth: 0, order: 0, title: "Planificar lanzamiento" },
+    { key: "s1a", parentKey: "s1", depth: 1, order: 0, title: "Definir alcance y objetivos" },
+    { key: "s1a1", parentKey: "s1a", depth: 2, order: 0, title: "Escribir documento de requisitos", extra: { dueDate: d(3) } },
+    { key: "s1a2", parentKey: "s1a", depth: 2, order: 1, title: "Revisar con el equipo", extra: { dueDate: d(5) } },
+    { key: "s1b", parentKey: "s1", depth: 1, order: 1, title: "Crear wireframes", extra: { startDate: d(2), dueDate: d(7), status: "in-progress" } },
+    { key: "s2", parentKey: null, depth: 0, order: 1, title: "Preparar presentación", extra: { startDate: d(4), dueDate: d(9) } },
+    { key: "s3", parentKey: null, depth: 0, order: 2, title: "Comprar dominio", extra: { dueDate: d(1), status: "done" } },
+    { key: "s4", parentKey: null, depth: 0, order: 3, title: "Definir identidad visual" },
+    { key: "s4a", parentKey: "s4", depth: 1, order: 0, title: "Elegir paleta de colores" },
+    { key: "s4a1", parentKey: "s4a", depth: 2, order: 0, title: "Probar combinaciones en la app" },
+    { key: "s4a1a", parentKey: "s4a1", depth: 3, order: 0, title: "Ajustar contraste en modo oscuro" },
+    { key: "s4a1a1", parentKey: "s4a1a", depth: 4, order: 0, title: "Validar accesibilidad" },
+    { key: "s4a1a1a", parentKey: "s4a1a1", depth: 5, order: 0, title: "Capturas de evidencia" },
   ]
+
+  const ids = new Map<string, string>()
+  for (const spec of specs) {
+    const created = await repo.createTask({
+      projectId,
+      parentId: spec.parentKey ? ids.get(spec.parentKey) ?? null : null,
+      title: spec.title,
+      status: spec.extra?.status ?? "todo",
+      startDate: spec.extra?.startDate ?? null,
+      dueDate: spec.extra?.dueDate ?? null,
+      order: spec.order,
+      depth: spec.depth,
+      collapsed: false,
+      createdAt: now,
+    })
+    ids.set(spec.key, created.id)
+  }
 }
 
 export const useTaskStore = create<TaskState>()((set, get) => ({
   loaded: false,
+  error: null,
   projects: [],
   tasks: [],
   activeProjectId: null,
 
   init: async () => {
-    let projects = await db.projects.toArray()
-    if (projects.length === 0) {
-      const proj: Project = { id: uuid(), name: "Personal", color: "#6366f1", createdAt: Date.now() }
-      await db.projects.add(proj)
-      await db.tasks.bulkAdd(seedTasks(proj.id))
-      projects = [proj]
+    try {
+      let projects = await repo.listProjects()
+      if (projects.length === 0) {
+        const proj = await repo.createProject({
+          name: "Personal",
+          color: "#6366f1",
+          createdAt: Date.now(),
+        })
+        await seedTasks(proj.id)
+        projects = [proj]
+      }
+      const tasks = await repo.listTasks()
+      set({
+        projects,
+        tasks,
+        activeProjectId: projects[0]?.id ?? null,
+        loaded: true,
+        error: null,
+      })
+    } catch {
+      set({ loaded: true, error: "No se pudo conectar con PocketBase." })
     }
-    const tasks = await db.tasks.toArray()
-    set({ projects, tasks, activeProjectId: projects[0].id, loaded: true })
   },
 
   refresh: async () => {
-    set({ tasks: await db.tasks.toArray(), projects: await db.projects.toArray() })
+    const [tasks, projects] = await Promise.all([repo.listTasks(), repo.listProjects()])
+    set({ tasks, projects })
   },
 
   addProject: async (name) => {
     const colors = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7"]
-    const proj: Project = {
-      id: uuid(),
+    const proj = await repo.createProject({
       name,
       color: colors[get().projects.length % colors.length],
       createdAt: Date.now(),
-    }
-    await db.projects.add(proj)
+    })
     set((s) => ({ projects: [...s.projects, proj], activeProjectId: proj.id }))
   },
 
@@ -118,8 +135,7 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
     const depth = parent ? parent.depth + 1 : 0
     if (depth > MAX_DEPTH) return ""
     const siblings = getChildren(tasks, parentId, activeProjectId)
-    const task: Task = {
-      id: uuid(),
+    const created = await repo.createTask({
       projectId: activeProjectId,
       parentId,
       title,
@@ -130,29 +146,28 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
       depth,
       collapsed: false,
       createdAt: Date.now(),
-    }
-    await db.tasks.add(task)
-    if (parent?.collapsed) await db.tasks.update(parentId!, { collapsed: false })
+    })
+    if (parent?.collapsed) await repo.updateTask(parentId!, { collapsed: false })
     await get().refresh()
-    return task.id
+    return created.id
   },
 
   updateTask: async (id, patch) => {
-    await db.tasks.update(id, patch)
-    set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) }))
+    await repo.updateTask(id, patch)
+    await get().refresh()
   },
 
   deleteTask: async (id) => {
     const ids = getSubtreeIds(get().tasks, id)
-    await db.tasks.bulkDelete(ids)
-    set((s) => ({ tasks: s.tasks.filter((t) => !ids.includes(t.id)) }))
+    await repo.deleteTasks(ids)
+    await get().refresh()
   },
 
   toggleCollapsed: async (id) => {
     const t = get().tasks.find((x) => x.id === id)
     if (!t) return
-    await db.tasks.update(id, { collapsed: !t.collapsed })
-    set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? { ...x, collapsed: !x.collapsed } : x)) }))
+    await repo.updateTask(id, { collapsed: !t.collapsed })
+    await get().refresh()
   },
 
   moveTask: async (draggedId, targetId, zone) => {
@@ -177,12 +192,12 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
       const idx = siblings.findIndex((t) => t.id === targetId)
       const insertAt = zone === "before" ? idx : idx + 1
       siblings.splice(insertAt, 0, dragged)
-      for (let i = 0; i < siblings.length; i++) await db.tasks.update(siblings[i].id, { order: i })
+      for (let i = 0; i < siblings.length; i++) await repo.updateTask(siblings[i].id, { order: i })
       newOrder = insertAt
     }
 
     const newDepth = newParentId ? (tasks.find((t) => t.id === newParentId)?.depth ?? 0) + 1 : 0
-    await db.tasks.update(draggedId, { parentId: newParentId, order: newOrder, depth: newDepth })
+    await repo.updateTask(draggedId, { parentId: newParentId, order: newOrder, depth: newDepth })
 
     // propagar el cambio de profundidad a todo el subárbol
     const delta = newDepth - dragged.depth
@@ -190,7 +205,7 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
       for (const id of getSubtreeIds(tasks, draggedId)) {
         if (id === draggedId) continue
         const t = tasks.find((x) => x.id === id)
-        if (t) await db.tasks.update(id, { depth: t.depth + delta })
+        if (t) await repo.updateTask(id, { depth: t.depth + delta })
       }
     }
     await get().refresh()
@@ -218,11 +233,39 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
     if (!Array.isArray(data.projects) || !Array.isArray(data.tasks)) {
       throw new Error("Formato inválido")
     }
-    await db.projects.clear()
-    await db.tasks.clear()
-    await db.projects.bulkPut(data.projects)
-    await db.tasks.bulkPut(data.tasks)
-    set({ activeProjectId: data.projects[0]?.id ?? null })
+    await repo.clearTasks()
+    await repo.clearProjects()
+
+    // Los ids cambian en PocketBase: se reescriben las referencias del respaldo.
+    const projectIds = new Map<string, string>()
+    for (const p of data.projects) {
+      const created = await repo.createProject({
+        name: p.name,
+        color: p.color,
+        createdAt: p.createdAt ?? Date.now(),
+      })
+      projectIds.set(p.id, created.id)
+    }
+
+    const taskIds = new Map<string, string>()
+    const ordenadas = [...data.tasks].sort((a, b) => (a.depth ?? 0) - (b.depth ?? 0))
+    for (const t of ordenadas) {
+      const created = await repo.createTask({
+        projectId: projectIds.get(t.projectId) ?? "",
+        parentId: t.parentId ? taskIds.get(t.parentId) ?? null : null,
+        title: t.title,
+        status: t.status ?? "todo",
+        startDate: t.startDate ?? null,
+        dueDate: t.dueDate ?? null,
+        order: t.order ?? 0,
+        depth: t.depth ?? 0,
+        collapsed: t.collapsed ?? false,
+        createdAt: t.createdAt ?? Date.now(),
+      })
+      taskIds.set(t.id, created.id)
+    }
+
+    set({ activeProjectId: projectIds.get(data.projects[0]?.id) ?? null })
     await get().refresh()
   },
 }))

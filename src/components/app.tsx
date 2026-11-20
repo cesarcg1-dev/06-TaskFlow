@@ -13,7 +13,7 @@ import { useTaskStore } from "@/store/task-store"
 export type View = "tree" | "kanban" | "gantt" | "calendar"
 
 export default function App() {
-  const { init, loaded } = useTaskStore()
+  const { init, loaded, error } = useTaskStore()
   const [view, setView] = useState<View>("tree")
   const [dark, setDark] = useState(false)
 
@@ -32,6 +32,19 @@ export default function App() {
     setDark(next)
     document.documentElement.classList.toggle("dark", next)
     localStorage.setItem("tf-dark", next ? "1" : "0")
+  }
+
+  if (error) {
+    return (
+      <div className="flex h-screen items-center justify-center px-6 text-center text-sm">
+        <div>
+          <p className="font-semibold text-red-500">{error}</p>
+          <p className="mt-2 text-zinc-400">
+            Enciende PocketBase y comprueba la dirección de `.env.local`.
+          </p>
+        </div>
+      </div>
+    )
   }
 
   if (!loaded) {
