@@ -1,6 +1,6 @@
 # TaskFlowDB — Especificación funcional
 
-**Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe el comportamiento actual del código
+**Versión:** 0.2 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe el comportamiento actual del código
 
 ## Índice
 
@@ -24,7 +24,7 @@
 
 | Campo | Regla |
 |---|---|
-| `id` | Identificador único generado con `crypto.randomUUID()` |
+| `id` | Identificador único generado por PocketBase |
 | `projectId` | Proyecto al que pertenece |
 | `parentId` | `null` si es raíz; si no, el `id` de la tarea padre |
 | `title` | Texto; por defecto «Nueva tarea» al crear desde el botón + |

@@ -21,8 +21,13 @@ seis commits con esta copia y desde ahí sigue su propio historial.
 
 - `ca43dd2` — se registra la verificación en navegador de M-015: persistencia al
   recargar, aviso sin PocketBase, recuperación de datos y respaldo JSON.
-- Se crea este archivo y se agrega M-016 (familias de proyectos en la barra
-  lateral) a `MEJORAS.md`.
+- Se ejecutan M-017 a M-019: el `id` aparece como generado por PocketBase en
+  `ESPECIFICACION_FUNCIONAL.md`, el comentario de `utils.ts` cita `MAX_DEPTH` y
+  `SITE-MAP.md` documenta el aviso de conexión. Se actualizan `MEJORAS.md`,
+  `ROADMAP.md` y este archivo.
+- `a1c9fff` — se registran M-017 a M-020 en `MEJORAS.md`.
+- `aae5358` — se crea este archivo y se agrega M-016 (familias de proyectos en la
+  barra lateral) a `MEJORAS.md`.
 
 ## 19 de noviembre de 2026
 

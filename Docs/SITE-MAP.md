@@ -1,6 +1,6 @@
 # TaskFlowDB — Mapa de vistas
 
-**Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe la estructura actual
+**Versión:** 0.2 · **Fecha:** 20 de noviembre de 2026 · **Estado:** describe la estructura actual
 
 ## Índice
 
@@ -34,7 +34,9 @@ activa se guarda en el estado local del componente `App`.
 | `Sidebar` | `src/components/sidebar.tsx` | Proyectos, exportar e importar |
 | `TopBar` | `src/components/topbar.tsx` | Cambiar de vista y botón de modo oscuro |
 
-Mientras cargan los datos se muestra el texto «Cargando…».
+Mientras cargan los datos se muestra el texto «Cargando…». Si PocketBase no
+responde, se muestra «No se pudo conectar con PocketBase.» y una pista para
+revisar la dirección de `.env.local`.
 
 ## 3. Vistas
 

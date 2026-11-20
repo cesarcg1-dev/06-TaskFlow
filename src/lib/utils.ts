@@ -25,7 +25,7 @@ export function getSubtreeIds(tasks: Task[], rootId: string): string[] {
   return result
 }
 
-/** Niveles adicionales bajo el nodo (0 = sin hijos). Sirve para validar el límite de 6. */
+/** Niveles adicionales bajo el nodo (0 = sin hijos). Sirve para validar MAX_DEPTH. */
 export function subtreeHeight(tasks: Task[], rootId: string): number {
   const children = tasks.filter((t) => t.parentId === rootId)
   if (children.length === 0) return 0

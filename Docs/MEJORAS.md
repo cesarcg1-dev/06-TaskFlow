@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 0.9 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008 y M-015 hechas; M-009 a M-014 y M-016 a M-020 pendientes
+**Versión:** 1.0 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 y M-017 a M-019 hechas; M-009 a M-014, M-016 y M-020 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -40,9 +40,9 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-014 | Decidir si las vistas tienen URL propia o historial | Pendiente |
 | M-015 | Integrar PocketBase como backend de TaskFlowDB | Hecha |
 | M-016 | Familias de proyectos en la barra lateral | Pendiente |
-| M-017 | Corregir quién genera el id de las tareas | Pendiente |
-| M-018 | Corregir el límite citado en un comentario de `utils.ts` | Pendiente |
-| M-019 | Documentar el aviso de conexión de PocketBase | Pendiente |
+| M-017 | Corregir quién genera el id de las tareas | Hecha |
+| M-018 | Corregir el límite citado en un comentario de `utils.ts` | Hecha |
+| M-019 | Documentar el aviso de conexión de PocketBase | Hecha |
 | M-020 | Poner y cambiar fechas desde la app | Pendiente |
 
 ## Notas
@@ -51,7 +51,7 @@ Las mejoras M-002 a M-008 se resolvieron el 19 de noviembre de 2026. Cada nota
 conserva el motivo y la verificación originales. M-009 a M-014 vienen de PD-01
 a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12 y
 se ejecutó el 19 de noviembre de 2026. M-016 a M-020 fueron pedidas por César
-el 20 de noviembre de 2026.
+el 20 de noviembre de 2026; M-017 a M-019 se ejecutaron ese mismo día.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -218,24 +218,27 @@ el 20 de noviembre de 2026.
   Motivo: `Docs/ESPECIFICACION_FUNCIONAL.md` línea 27 afirma que el `id` se
   genera con `crypto.randomUUID()`, pero desde M-015 los ids los genera
   PocketBase. Resultado esperado: la tabla del área 2 diga que el id lo asigna
-  PocketBase. Archivos a tocar: `Docs/ESPECIFICACION_FUNCIONAL.md`.
-  Verificación: comparar esa fila con `src/lib/pocketbase.ts` y
+  PocketBase. Resolución: la fila `id` ahora dice que lo genera PocketBase.
+  Archivo tocado: `Docs/ESPECIFICACION_FUNCIONAL.md`. Verificación: comparar esa
+  fila con `src/lib/pocketbase.ts` y
   `src/store/task-store.ts`, donde ya no aparece `crypto.randomUUID()`.
 
 - **M-018:** petición de César del 20 de noviembre de 2026. Tipo código y
   documentación. Motivo: `src/lib/utils.ts` línea 28 dice «Sirve para validar
   el límite de 6», pero desde M-004 el límite es 10 con `MAX_DEPTH = 9`.
   Resultado esperado: el comentario diga el límite correcto o deje de citar un
-  número. Archivos a tocar: `src/lib/utils.ts`. Verificación: leer el comentario
-  y compararlo con `MAX_DEPTH = 9` en `src/store/task-store.ts`; `npm run build`
+  número. Resolución: el comentario dice «MAX_DEPTH» y ya no cita un número.
+  Archivo tocado: `src/lib/utils.ts`. Verificación: leer el comentario y
+  compararlo con `MAX_DEPTH = 9` en `src/store/task-store.ts`; `npm run build`
   debe seguir pasando.
 
 - **M-019:** petición de César del 20 de noviembre de 2026. Tipo documentación.
   Motivo: `Docs/SITE-MAP.md` línea 37 dice que mientras cargan los datos se
   muestra «Cargando…», pero desde M-015 `App` también muestra «No se pudo
   conectar con PocketBase.» cuando falla la conexión. Resultado esperado: el
-  documento mencione ambos estados. Archivos a tocar: `Docs/SITE-MAP.md`.
-  Verificación: comparar con `src/components/app.tsx`; apagar PocketBase,
+  documento mencione ambos estados. Resolución: la sección 2 menciona los dos
+  mensajes. Archivo tocado: `Docs/SITE-MAP.md`. Verificación: comparar con
+  `src/components/app.tsx`; apagar PocketBase,
   recargar con Ctrl+F5 y comprobar que aparece el aviso.
 
 - **M-020:** petición de César del 20 de noviembre de 2026. Tipo código, datos
