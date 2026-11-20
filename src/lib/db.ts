@@ -6,7 +6,7 @@ export class TaskFlowDB extends Dexie {
   tasks!: Table<Task, string>
 
   constructor() {
-    super("taskflow")
+    super("taskflowdb")
     this.version(1).stores({
       projects: "id, name",
       tasks: "id, projectId, parentId, order, dueDate, [projectId+parentId]",

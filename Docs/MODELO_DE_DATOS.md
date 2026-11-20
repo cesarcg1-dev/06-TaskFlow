@@ -12,7 +12,7 @@
 
 ## 1. Almacenamiento
 
-La clase `TaskFlowDB` extiende `Dexie` y abre la base `taskflow` en IndexedDB.
+La clase `TaskFlowDB` extiende `Dexie` y abre la base `taskflowdb` en IndexedDB.
 Está definida en `src/lib/db.ts`. Declarada en la versión 1 del esquema.
 
 ## 2. Tabla `projects`
