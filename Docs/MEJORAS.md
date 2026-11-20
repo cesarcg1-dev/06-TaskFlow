@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlow
 
-**Versión:** 0.4 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 a M-008 hechas
+**Versión:** 0.5 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 a M-008 hechas; M-009 a M-014 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -32,11 +32,18 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-006 | Documentar el aviso al importar un respaldo inválido | Hecha |
 | M-007 | Precisar el uso real del índice compuesto | Hecha |
 | M-008 | Corregir el conteo de documentos en la verificación | Hecha |
+| M-009 | Evitar la pérdida de datos al borrar los datos del sitio | Pendiente |
+| M-010 | Decidir si se necesitan cuentas de usuario | Pendiente |
+| M-011 | Decidir dónde y cómo publicar la app | Pendiente |
+| M-012 | Definir metas numéricas de éxito | Pendiente |
+| M-013 | Control de versiones y validación al importar JSON | Pendiente |
+| M-014 | Decidir si las vistas tienen URL propia o historial | Pendiente |
 
 ## Notas
 
 Las mejoras M-002 a M-008 se resolvieron el 19 de noviembre de 2026. Cada nota
-conserva el motivo y la verificación originales.
+conserva el motivo y la verificación originales. M-009 a M-014 vienen de PD-01
+a PD-06 de `DECISIONES.md`, en el mismo orden.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -115,3 +122,43 @@ conserva el motivo y la verificación originales.
   esperado: el texto distinga los ocho documentos creados del total de nueve
   archivos. Archivos a tocar: `Docs/MEJORAS.md`. Verificación: contar los
   archivos `.md` de `Docs/` y comparar con el texto de la verificación.
+
+- **M-009:** origen PD-01. Motivo: todos los datos viven en IndexedDB; al borrar
+  los datos del sitio en el navegador se pierden si no se exportó antes.
+  Resultado esperado: acordar y aplicar una medida contra la pérdida de datos.
+  No hay solución decidida: entre las opciones están avisar al usuario,
+  recordar la exportación o usar un respaldo fuera del navegador. Verificación:
+  la medida acordada queda en `ESPECIFICACION_FUNCIONAL.md` y `DECISIONES.md`, y
+  se prueba que los datos se pueden recuperar.
+
+- **M-010:** origen PD-02. Motivo: hoy no hay cuentas ni autenticación (A-03).
+  Resultado esperado: decidir si se necesitan cuentas en el futuro y, en caso
+  afirmativo, definir alcance y forma de acceso. No hay acuerdo todavía.
+  Verificación: la decisión queda registrada en `DECISIONES.md` y los documentos
+  relacionados dejan de describir la app como sin cuentas solo si así se acuerda.
+
+- **M-011:** origen PD-03. Motivo: no está definido dónde ni cómo se publicará
+  TaskFlow. Resultado esperado: decidir hosting, dominio y forma de publicación.
+  No hay acuerdo todavía; `ARQUITECTURA.md` solo dice que el costo de hosting no
+  está decidido. Verificación: la decisión queda en `DECISIONES.md` y se
+  actualiza el costo en `ARQUITECTURA.md`.
+
+- **M-012:** origen PD-04. Motivo: `PRD.md` propone métricas (proyectos y tareas
+  creadas, uso de las cuatro vistas y frecuencia de exportaciones) pero sin
+  metas numéricas. Resultado esperado: definir metas para esas métricas o
+  reemplazarlas. No hay acuerdo todavía. Verificación: `PRD.md` deja de remitir
+  a PD-04 y las metas aparecen con su periodo de medición.
+
+- **M-013:** origen PD-05. Motivo: `importData` solo valida que `projects` y
+  `tasks` sean arreglos, no revisa `app` ni `version`, y reemplaza todos los
+  datos. Resultado esperado: validar el origen y la versión del respaldo y
+  decidir qué hacer con formatos futuros o inválidos sin borrar los datos
+  actuales. No hay acuerdo todavía. Verificación: importar respaldos con
+  versión desconocida, sin `app` y con campos faltantes; ninguno debe dejar la
+  app sin datos.
+
+- **M-014:** origen PD-06. Motivo: hay una sola ruta y la vista activa vuelve a
+  Árbol al recargar; no hay enlaces profundos ni historial. Resultado esperado:
+  decidir si cada vista tendrá URL propia y si se recordará al recargar. No hay
+  acuerdo todavía. Verificación: la decisión queda en `DECISIONES.md` y
+  `SITE-MAP.md` deja de remitir a PD-06.
