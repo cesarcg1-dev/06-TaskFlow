@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlow
 
-**Versión:** 0.3 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 hecha; M-002 a M-008 pendientes
+**Versión:** 0.4 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 a M-008 hechas
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -25,15 +25,18 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | ID | Concepto | Estado |
 |---|---|---|
 | M-001 | Documentación inicial de TaskFlow | Hecha |
-| M-002 | Corregir las fuentes de datos documentadas de la vista Árbol | Pendiente |
-| M-003 | Corregir el diagrama de estructura del mapa de vistas | Pendiente |
-| M-004 | Aplicar el límite de 6 niveles también al mover tareas | Pendiente |
-| M-005 | Documentar las fechas por defecto en Gantt | Pendiente |
-| M-006 | Documentar el aviso al importar un respaldo inválido | Pendiente |
-| M-007 | Precisar el uso real del índice compuesto | Pendiente |
-| M-008 | Corregir el conteo de documentos en la verificación | Pendiente |
+| M-002 | Corregir las fuentes de datos documentadas de la vista Árbol | Hecha |
+| M-003 | Corregir el diagrama de estructura del mapa de vistas | Hecha |
+| M-004 | Aplicar el límite de 10 niveles también al mover tareas | Hecha |
+| M-005 | Documentar las fechas por defecto en Gantt | Hecha |
+| M-006 | Documentar el aviso al importar un respaldo inválido | Hecha |
+| M-007 | Precisar el uso real del índice compuesto | Hecha |
+| M-008 | Corregir el conteo de documentos en la verificación | Hecha |
 
 ## Notas
+
+Las mejoras M-002 a M-008 se resolvieron el 19 de noviembre de 2026. Cada nota
+conserva el motivo y la verificación originales.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -44,7 +47,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
   `Docs/README.md`, `Docs/PRD.md`, `Docs/ESPECIFICACION_FUNCIONAL.md`,
   `Docs/SITE-MAP.md`, `Docs/ARQUITECTURA.md`, `Docs/MODELO_DE_DATOS.md`,
   `Docs/DECISIONES.md` y `Docs/ROADMAP.md`. Verificación: comprobar que los ocho
-  documentos existen en `Docs/`; comprobar que cada documento empieza con un
+  documentos creados existen en `Docs/` (nueve archivos en total); comprobar que cada documento empieza con un
   índice y que los enlaces del índice coinciden con sus secciones; comprobar que
   los nombres y datos técnicos coinciden con el código (`package.json`,
   `src/lib/types.ts`, `src/lib/db.ts`, `src/store/task-store.ts`). La revisión
@@ -65,20 +68,22 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
   `Docs/SITE-MAP.md`. Verificación: comparar el diagrama con
   `src/components/app.tsx`, líneas 45 a 68.
 
-- **M-004:** tipo código y documentación. Motivo: `addTask` respeta
-  `MAX_DEPTH = 5`, pero `moveTask` solo valida el límite en la zona `inside`; al
-  mover como hermano (`before`/`after`) una rama puede quedar por encima de 6
-  niveles. Esto contradice `ESPECIFICACION_FUNCIONAL.md` (sección 3) y el
-  acuerdo A-01 de `DECISIONES.md`. Resultado esperado: ninguna operación deje
-  una tarea en un nivel mayor a 5, y los documentos describan exactamente dónde
-  se valida. Archivos a tocar: `src/store/task-store.ts`,
-  `Docs/ESPECIFICACION_FUNCIONAL.md`, `Docs/DECISIONES.md`. Decisión abierta:
-  opción A (recomendada), agregar la validación en las zonas `before` y `after`
-  y dejar los documentos como están; opción B, no tocar el código y cambiar A-01
-  y la especificación para reflejar el límite real. Verificación: mover una rama
-  de 6 niveles como hermana de una tarea con padre en nivel 1 debe rechazarse
-  sin cambios en los datos; repetir con las zonas `inside`, `before` y `after`;
-  confirmar que `depth` de todo el subárbol sigue entre 0 y 5.
+- **M-004:** tipo código y documentación. Motivo: con el límite anterior,
+  `addTask` respetaba `MAX_DEPTH = 5`, pero `moveTask` solo validaba en la zona
+  `inside`; al mover como hermano (`before`/`after`) una rama podía quedar por
+  encima del límite. Esto contradecía `ESPECIFICACION_FUNCIONAL.md` (sección 3) y
+  el acuerdo A-01 de `DECISIONES.md`. Decisión tomada: se eligió la opción A y
+  además César fijó el límite en **10 niveles**, así que `MAX_DEPTH = 9` y
+  `depth` va de 0 a 9. Resolución: `addTask` sigue validando el límite;
+  `moveTask` valida `nivel del destino + altura del subárbol` en `before`/`after`
+  y `nivel del destino + 1 + altura del subárbol` en `inside`; `types.ts` y el
+  Kanban usan el nuevo valor. Archivos tocados: `src/store/task-store.ts`,
+  `src/lib/types.ts`, `src/components/views/kanban-view.tsx`, `README.md`,
+  `Docs/README.md`, `Docs/PRD.md`, `Docs/ESPECIFICACION_FUNCIONAL.md`,
+  `Docs/ARQUITECTURA.md`, `Docs/MODELO_DE_DATOS.md` y `Docs/DECISIONES.md`.
+  Verificación: `npm run build` pasó, incluida la revisión de tipos; queda la
+  prueba en navegador de mover una rama de 10 niveles en las tres zonas y
+  confirmar que `depth` de todo el subárbol sigue entre 0 y 9.
 
 - **M-005:** tipo documentación. Motivo: `ESPECIFICACION_FUNCIONAL.md`
   (sección 5) dice que las barras usan las fechas de inicio y vencimiento, pero

@@ -166,7 +166,7 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
     let newOrder = target.order
 
     if (zone === "inside") {
-      // límite de 6 niveles: depth del hijo + altura del subárbol arrastrado
+      // límite de 10 niveles: depth del hijo + altura del subárbol arrastrado
       if (target.depth + 1 + subtreeHeight(tasks, draggedId) > MAX_DEPTH) return
       newParentId = target.id
       newOrder = tasks.filter((t) => t.parentId === target.id).length
