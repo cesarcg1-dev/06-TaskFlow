@@ -1,6 +1,6 @@
 # TaskFlowDB — Decisiones
 
-**Versión:** 0.3 · **Fecha:** 19 de noviembre de 2026 · **Estado:** PocketBase acordado como backend, pendiente de implementar
+**Versión:** 0.4 · **Fecha:** 19 de noviembre de 2026 · **Estado:** PocketBase implementado en datos; login y alojamiento pendientes
 
 Antes de cambiar un acuerdo, se actualiza este archivo.
 
@@ -16,21 +16,23 @@ Son decisiones ya visibles en el código o en el `README.md`; no son propuestas.
 | ID | Acuerdo |
 |---|---|
 | A-01 | La jerarquía de tareas llega hasta 10 niveles (`depth` de 0 a 9); el límite se valida al crear y al mover en las tres zonas |
-| A-02 | Los datos se guardan en IndexedDB con Dexie, sin backend — **superado por A-12** cuando se implemente PocketBase |
-| A-03 | La app es local: no hay cuentas de usuario ni autenticación — **superado por A-12** cuando se implemente PocketBase |
+| A-02 | Los datos se guardan en IndexedDB con Dexie, sin backend — **superado por A-12**, implementado en M-015 |
+| A-03 | La app no tiene cuentas de usuario ni autenticación — **vigente**: M-015 migró los datos, no el ingreso (ver M-010) |
 | A-04 | Hay una sola ruta; las cuatro vistas se alternan con estado local |
 | A-05 | El estado global se maneja con Zustand |
-| A-06 | El respaldo es un archivo JSON exportado e importado manualmente — se mantiene mientras tanto; su rol se revisará al implementar A-12 |
+| A-06 | El respaldo es un archivo JSON exportado e importado manualmente — vigente mientras no haya cuentas |
 | A-07 | El progreso de una rama cuenta solo las tareas hoja |
 | A-08 | El primer arranque crea el proyecto «Personal» con datos de ejemplo |
 | A-09 | El tema oscuro se guarda en `localStorage` (`tf-dark`) |
 | A-10 | Los archivos `.md` de `Docs/` son la documentación oficial |
 | A-11 | La estructura de esta documentación toma como referencia la de Máquina Útil (MU) |
-| A-12 | **PocketBase es el backend de TaskFlowDB**: los datos se guardarán en su base SQLite, se accederá por API y se usarán sus cuentas de usuario. Decisión acordada, **pendiente de implementar** |
+| A-12 | **PocketBase es el backend de TaskFlowDB**: los datos se guardan en su base SQLite y se accede por API. Implementado en la capa de datos por M-015; las cuentas de usuario siguen pendientes (M-010) |
 
-A-12 es una decisión de arquitectura, no un cambio aplicado: el código de esta
-copia todavía usa Dexie e IndexedDB. La migración quedó registrada como M-015
-en `MEJORAS.md` y se ejecutará en un paso aparte.
+A-12 ya está aplicado a la capa de datos: `src/lib/db.ts` se eliminó, Dexie se
+desinstaló y `src/store/task-store.ts` usa `src/lib/pocketbase.ts`. El esquema
+está en `pb_migrations/`. Por decisión de César, el inicio de sesión quedó fuera
+de M-015 y sigue registrado en M-010. Las reglas de acceso están abiertas de
+forma temporal.
 
 ## Pendientes
 

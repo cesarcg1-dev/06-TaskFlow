@@ -3,12 +3,9 @@
 Organizador personal de proyectos con tareas y subtareas recursivas (hasta 10 niveles),
 con vistas de Árbol, Kanban, Gantt y Calendario.
 
-**Estado actual:** esta copia todavía guarda los datos en el navegador (IndexedDB
-vía Dexie), sin cuentas de usuario.
-
-**Backend acordado:** PocketBase (A-12 en `Docs/DECISIONES.md`), pendiente de
-implementar (M-015 en `Docs/MEJORAS.md`). Con él, TaskFlowDB podrá publicarse
-como web app y usar cuentas de usuario.
+**Estado actual:** los datos se guardan en PocketBase (A-12 en
+`Docs/DECISIONES.md`) desde la mejora M-015. Todavía no hay cuentas de usuario:
+el inicio de sesión quedó fuera de este paso.
 
 ## Cómo correrlo
 
@@ -19,10 +16,17 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:3000 en tu navegador.
+Antes de abrir la app, enciende PocketBase en otra terminal. El ejecutable y sus
+datos viven fuera del repo:
 
-Cuando se integre PocketBase hará falta, además, una instancia accesible. Dónde
-se alojará está pendiente (M-011 en `Docs/MEJORAS.md`).
+```bash
+"C:\Users\lench\Desktop\TaskFlowDB\pocketbase\pocketbase.exe" serve --http=127.0.0.1:8090 --migrationsDir="C:\Users\lench\Desktop\TaskFlowDB\TaskFlowDB app\pb_migrations"
+```
+
+Luego abre http://localhost:3000. La dirección del servidor se lee de
+`.env.local` (`NEXT_PUBLIC_POCKETBASE_URL`); ese archivo está ignorado por Git.
+Si PocketBase no responde, la app muestra un aviso en vez de quedarse en
+«Cargando…». Dónde se alojará en producción sigue pendiente (M-011).
 
 ## Uso rápido
 
@@ -43,6 +47,8 @@ src/
   app/            layout, página principal y estilos globales
   components/     sidebar, topbar y las 4 vistas
   components/ui/  componentes estilo shadcn/ui (button, card, badge, progress)
-  lib/            tipos, helpers y acceso a datos (hoy Dexie; se migrará a PocketBase)
+  lib/            tipos, helpers y cliente/repositorio de PocketBase
   store/          estado global con Zustand (todas las vistas leen/escriben aquí)
 ```
+
+Fuera de `src/`, `pb_migrations/` guarda el esquema versionado de PocketBase.

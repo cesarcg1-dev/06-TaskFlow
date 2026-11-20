@@ -1,13 +1,13 @@
 # TaskFlowDB — Documentación
 
-**Versión:** 0.2 · **Fecha:** 19 de noviembre de 2026 · **Estado:** documentación inicial con backend acordado: PocketBase, pendiente de implementar
+**Versión:** 0.3 · **Fecha:** 19 de noviembre de 2026 · **Estado:** documentación actualizada con PocketBase implementado en la capa de datos
 
 **TaskFlowDB** es un organizador personal de proyectos con tareas y subtareas
 recursivas (hasta 10 niveles), con vistas de Árbol, Kanban, Gantt y Calendario.
 
-Hoy los datos viven en IndexedDB por medio de Dexie, sin cuentas de usuario.
-Por acuerdo A-12, el backend será PocketBase; la migración está registrada como
-M-015 y todavía no se implementó.
+Los datos viven en PocketBase por acuerdo A-12 y la mejora M-015 ya quedó
+implementada en la capa de datos. No hay cuentas de usuario: el inicio de sesión
+quedó pendiente por decisión de César.
 
 La estructura y el estilo de esta documentación toman como referencia la
 documentación de Máquina Útil (MU). El contenido describe TaskFlowDB.

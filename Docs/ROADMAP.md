@@ -1,6 +1,6 @@
 # TaskFlowDB — Roadmap
 
-**Versión:** 0.2 · **Fecha:** 19 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 pendiente de prueba en navegador
+**Versión:** 0.3 · **Fecha:** 19 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 pendiente de prueba en navegador; M-015 hecha
 
 Cada etapa termina cuando se cumple su condición. Los temas sin decidir se
 registran en `DECISIONES.md`.
@@ -30,7 +30,10 @@ Situación al 19 de noviembre de 2026:
   cuatro vistas y exportar/importar (recordar Ctrl+F5).
 - **Etapa 2:** completada para las mejoras M-002 a M-008.
 - **Etapa 3:** pendiente; PD-01 a PD-06 siguen sin acuerdo en `DECISIONES.md`.
-- **Etapa 4:** en curso; M-001 a M-008 figuran como `Hecha` en `MEJORAS.md`.
+- **Etapa 4:** en curso; M-001 a M-008 y M-015 figuran como `Hecha` en `MEJORAS.md`.
+- **Trabajo TaskFlowDB:** M-015 migró la capa de datos a PocketBase. Falta la
+  prueba en navegador (Ctrl+F5), el inicio de sesión (M-010) y decidir el
+  alojamiento (M-011).
 
 ## Regla de avance
 

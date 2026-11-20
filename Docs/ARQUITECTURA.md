@@ -1,6 +1,6 @@
 # TaskFlowDB — Arquitectura
 
-**Versión:** 0.2 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe el stack actual y el backend acordado, pendiente de implementar
+**Versión:** 0.3 · **Fecha:** 19 de noviembre de 2026 · **Estado:** describe el stack actual con PocketBase como backend de datos; sin login
 
 ## Índice
 
@@ -23,14 +23,15 @@ Tomado de `package.json`:
 | TypeScript | ^5.5.4 | Tipado |
 | Tailwind CSS | ^3.4.10 | Estilos |
 | Zustand | ^4.5.4 | Estado global |
-| Dexie | ^4.0.8 | Acceso a IndexedDB (estado actual; se migrará a PocketBase) |
+| pocketbase (SDK) | ^0.29.0 | Cliente HTTP de PocketBase |
+| PocketBase | 0.42.3 | Servidor y base SQLite (fuera del repo) |
 | date-fns | ^3.6.0 | Fechas |
 | framer-motion | ^11.3.0 | Transiciones entre vistas |
 | lucide-react | ^0.427.0 | Iconos |
 | clsx / tailwind-merge / class-variance-authority | — | Utilidades de estilos tipo shadcn/ui |
 
-PocketBase todavía no figura en `package.json`: A-12 lo acordó como backend y
-M-015 registra su integración, que sigue pendiente.
+Dexie quedó desinstalado y `src/lib/db.ts` se eliminó. El esquema de las
+colecciones vive en `pb_migrations/`.
 
 ## 2. Flujo de datos
 
@@ -38,27 +39,26 @@ M-015 registra su integración, que sigue pendiente.
 Navegador
   └─ Componentes React (App, Sidebar, TopBar, 4 vistas)
        └─ useTaskStore (Zustand)
-            └─ db (Dexie)
-                 └─ IndexedDB del navegador
+            └─ repo (src/lib/pocketbase.ts)
+                 └─ SDK pocketbase por HTTP
+                      └─ PocketBase → SQLite en pb_data
 ```
 
-Los componentes no consultan IndexedDB directamente: pasan por el store. El
+Los componentes no consultan PocketBase directamente: pasan por el store. El
 store expone `init`, `refresh`, `addProject`, `selectProject`, `addTask`,
 `updateTask`, `deleteTask`, `toggleCollapsed`, `moveTask`, `exportData` e
 `importData`.
 
-Flujo acordado, pendiente de implementar (A-12 / M-015):
+PocketBase genera los ids de los registros. `repo` convierte los valores del
+servidor al tipo del cliente: un `parentId`, `startDate` o `dueDate` vacío se lee
+como `null`; `order` y `depth` se envían como número aunque sean 0.
 
-```
-Navegador
-  └─ Componentes React (App, Sidebar, TopBar, 4 vistas)
-       └─ useTaskStore (Zustand)
-            └─ cliente PocketBase (API HTTP)
-                 └─ SQLite en PocketBase
-```
+La dirección del servidor se toma de `NEXT_PUBLIC_POCKETBASE_URL` en
+`.env.local`, con `http://127.0.0.1:8090` como valor por defecto. Si la conexión
+falla, `App` muestra un aviso en lugar de «Cargando…».
 
-La interfaz y el store se mantienen; cambia la capa de datos y se agrega
-autenticación. Dónde correrá PocketBase no está decidido (M-011).
+El inicio de sesión no está implementado. Dónde correrá PocketBase en producción
+tampoco está decidido (M-011).
 
 ## 3. Estructura del código
 
@@ -68,36 +68,49 @@ autenticación. Dónde correrá PocketBase no está decidido (M-011).
 | `src/components/` | `app.tsx`, `sidebar.tsx`, `topbar.tsx` |
 | `src/components/ui/` | Componentes reutilizables de interfaz |
 | `src/components/views/` | Las cuatro vistas |
-| `src/lib/` | `types.ts`, `db.ts` (hoy Dexie; se sustituirá), `utils.ts` |
+| `src/lib/` | `types.ts`, `pocketbase.ts` (cliente y repositorio), `utils.ts` |
 | `src/store/` | `task-store.ts` |
+| `pb_migrations/` | Esquema versionado de las colecciones de PocketBase |
 
 ## 4. Privacidad y seguridad
 
-- Hoy no hay servidor: los datos no salen del navegador salvo cuando se exporta
-  manualmente un JSON. Con A-12 pasarán a PocketBase; el manejo de secretos de
-  esa instancia queda fuera de este repositorio.
-- Hoy no hay autenticación ni permisos: cualquier persona con acceso al
-  navegador ve los datos. La migración incorporará las cuentas de PocketBase.
-- No hay claves secretas en el proyecto.
+- Los datos salen del navegador y se guardan en la base SQLite de PocketBase.
+  La instancia y sus datos están fuera del repo (`TaskFlowDB/pocketbase`).
+- No hay autenticación. Las cinco reglas de las colecciones (`listRule`,
+  `viewRule`, `createRule`, `updateRule` y `deleteRule`) están en `""`, es decir,
+  abiertas a quien pueda alcanzar la API. Es temporal: deben cerrarse al
+  implementar el inicio de sesión.
+- El respaldo JSON sigue disponible (A-06) mientras no haya cuentas.
+- No hay claves secretas en el proyecto; `.env.local` solo guarda la URL y está
+  ignorado por Git.
 
 ## 5. Límites
 
-- Hoy los datos quedan en un solo navegador y dispositivo; borrar los datos del
-  sitio borra la información (ver PD-01 / M-009). A-12 cambiará este límite.
+- Los datos ya no dependen de un solo navegador, pero sí de una sola instancia
+  de PocketBase: borrar `pb_data` sin respaldo pierde la información.
 - La jerarquía se limita a 10 niveles (`MAX_DEPTH = 9`).
-- No hay sincronización ni resolución de conflictos entre copias.
-- La importación reemplaza el contenido sin control de versiones (ver PD-05).
+- No hay sincronización ni resolución de conflictos entre instancias.
+- La importación reemplaza el contenido remoto sin control de versiones
+  (ver PD-05).
 
 ## 6. Costo
 
-Hoy no hay servicios de pago en el código: no hay base de datos remota,
-autenticación ni almacenamiento externo. Con PocketBase habrá una instancia que
-mantener y un lugar donde alojarla; el costo de hosting no está decidido
+Hoy no hay servicios de pago en el código. Hace falta mantener una instancia de
+PocketBase y decidir dónde alojarla; ese costo sigue sin decidirse
 (ver PD-03 / M-011).
 
 ## 7. Arranque local
 
-Requiere Node.js 18.17 o superior.
+Requiere Node.js 18.17 o superior y PocketBase 0.42.3.
+
+Primero, en una terminal:
+
+```bash
+"C:\Users\lench\Desktop\TaskFlowDB\pocketbase\pocketbase.exe" serve --http=127.0.0.1:8090 --migrationsDir="C:\Users\lench\Desktop\TaskFlowDB\TaskFlowDB app\pb_migrations"
+```
+
+Al iniciar se aplica `pb_migrations/1795046400_init_collections.js`, que crea
+`projects` y `tasks` si no existen. Después, en otra terminal:
 
 ```bash
 npm install
@@ -105,7 +118,6 @@ npm run dev
 ```
 
 Luego abrir `http://localhost:3000`. También están disponibles `npm run build`,
-`npm run start` y `npm run lint`.
-
-Cuando se integre PocketBase hará falta, además, una instancia accesible. Su
-ubicación está pendiente (M-011).
+`npm run start` y `npm run lint`. Con la URL por defecto no hace falta crear
+`.env.local`; para otra dirección, definir `NEXT_PUBLIC_POCKETBASE_URL` en ese
+archivo.
