@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 0.7 · **Fecha:** 19 de noviembre de 2026 · **Estado:** M-001 a M-008 y M-015 hechas; M-009 a M-014 pendientes
+**Versión:** 0.8 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008 y M-015 hechas; M-009 a M-014 y M-016 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -39,13 +39,15 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-013 | Control de versiones y validación al importar JSON | Pendiente |
 | M-014 | Decidir si las vistas tienen URL propia o historial | Pendiente |
 | M-015 | Integrar PocketBase como backend de TaskFlowDB | Hecha |
+| M-016 | Familias de proyectos en la barra lateral | Pendiente |
 
 ## Notas
 
 Las mejoras M-002 a M-008 se resolvieron el 19 de noviembre de 2026. Cada nota
 conserva el motivo y la verificación originales. M-009 a M-014 vienen de PD-01
 a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12 y
-se ejecutó el 19 de noviembre de 2026.
+se ejecutó el 19 de noviembre de 2026. M-016 fue pedida por César el 20 de
+noviembre de 2026.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -191,3 +193,19 @@ se ejecutó el 19 de noviembre de 2026.
   persistió al recargar, el aviso apareció al apagar PocketBase, los datos
   volvieron al encenderlo y exportar e importar el JSON funcionaron. Sigue
   pendiente: inicio de sesión (M-010) y alojamiento (M-011).
+
+- **M-016:** petición de César del 20 de noviembre de 2026. Tipo código y
+  documentación. Motivo: la barra lateral muestra hoy una lista plana de
+  proyectos; no se pueden agrupar (por ejemplo, «Trabajo» y «Personal»), ni
+  ocultar un grupo, ni borrarlo, y tampoco hay forma de borrar un proyecto.
+  Resultado esperado: crear familias de proyectos, verlas en la barra lateral,
+  ocultarlas y borrarlas. Al ocultar, solo cambia lo que se ve; al borrar, se
+  decide qué pasa con los proyectos que contiene. Archivos a tocar:
+  `src/components/sidebar.tsx`, `src/store/task-store.ts`,
+  `src/lib/pocketbase.ts`, `pb_migrations/`, `Docs/MODELO_DE_DATOS.md`,
+  `Docs/ESPECIFICACION_FUNCIONAL.md` y `Docs/SITE-MAP.md`. Pendiente de decidir:
+  si un proyecto puede pertenecer a más de una familia y si borrar una familia
+  borra sus proyectos o solo la agrupación. No se implementa hasta que César lo
+  pida. Verificación: crear una familia, asignarle dos proyectos, ocultarla y
+  comprobar que sus tareas siguen en PocketBase; borrarla y comprobar el efecto;
+  recargar con Ctrl+F5 para confirmar que los cambios persisten.
