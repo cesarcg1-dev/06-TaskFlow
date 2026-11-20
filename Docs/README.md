@@ -1,14 +1,16 @@
-# TaskFlow — Documentación
+# TaskFlowDB — Documentación
 
-**Versión:** 0.1 · **Fecha:** 19 de noviembre de 2026 · **Estado:** documentación inicial
+**Versión:** 0.2 · **Fecha:** 19 de noviembre de 2026 · **Estado:** documentación inicial con backend acordado: PocketBase, pendiente de implementar
 
-**TaskFlow** es un organizador personal de proyectos con tareas y subtareas
+**TaskFlowDB** es un organizador personal de proyectos con tareas y subtareas
 recursivas (hasta 10 niveles), con vistas de Árbol, Kanban, Gantt y Calendario.
-Funciona 100% en el navegador: los datos viven en IndexedDB por medio de Dexie.
-No hay backend, cuentas de usuario ni Docker.
+
+Hoy los datos viven en IndexedDB por medio de Dexie, sin cuentas de usuario.
+Por acuerdo A-12, el backend será PocketBase; la migración está registrada como
+M-015 y todavía no se implementó.
 
 La estructura y el estilo de esta documentación toman como referencia la
-documentación de Máquina Útil (MU). El contenido describe TaskFlow.
+documentación de Máquina Útil (MU). El contenido describe TaskFlowDB.
 
 ## Índice
 
@@ -22,7 +24,7 @@ Cada pregunta se responde en un solo archivo.
 
 | Archivo | Responde a |
 |---|---|
-| `PRD.md` | ¿Por qué existe TaskFlow, para quién y qué incluye? |
+| `PRD.md` | ¿Por qué existe TaskFlowDB, para quién y qué incluye? |
 | `ESPECIFICACION_FUNCIONAL.md` | ¿Qué reglas y comportamiento tiene la app? |
 | `SITE-MAP.md` | ¿Cómo se conectan las vistas? |
 | `ARQUITECTURA.md` | ¿Cómo está construida y qué límites tiene? |
