@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 1.5 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 y M-022 hechas; M-009 a M-014 y M-021 pendientes
+**Versión:** 1.6 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 y M-022 hechas; M-009 a M-014, M-021 y M-023 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -46,6 +46,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-020 | Poner y cambiar fechas desde la app | Hecha |
 | M-021 | Ver todos los proyectos a la vez y ocultarlos por familia | Pendiente |
 | M-022 | Renombrar proyectos con doble clic y botón de lápiz | Hecha |
+| M-023 | Redimensionar el ancho de la barra lateral arrastrando su borde | Pendiente |
 
 ## Notas
 
@@ -55,7 +56,7 @@ a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12 y
 se ejecutó el 19 de noviembre de 2026. M-016 a M-020 fueron pedidas por César
 el 20 de noviembre de 2026; M-016 a M-019 se ejecutaron ese mismo día. M-021
 fue pedida por César el 20 de noviembre de 2026 al probar M-016, y M-022 al
-probar M-020.
+probar M-020. M-023 fue pedida por César el 20 de noviembre de 2026.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -338,3 +339,17 @@ probar M-020.
   `Docs/MEJORAS.md`, `Docs/ROADMAP.md` y `Docs/CHANGELOG.md`. Verificación:
   `npm run build` pasó; falta la prueba en navegador con Ctrl+F5 (renombrar con
   doble clic y con el lápiz, Enter, Escape y recargar para confirmar que persiste).
+
+- **M-023:** petición de César del 20 de noviembre de 2026. Tipo código y
+  documentación. Motivo: la barra lateral tiene un ancho fijo de 16 rem (`w-64`),
+  así que los nombres largos de familias o proyectos se cortan y no se puede
+  hacer más estrecha cuando estorba. Resultado esperado: el borde derecho de la
+  barra se pueda arrastrar con el ratón para cambiar su ancho; al soltar, los
+  nombres se muestran con el espacio disponible y la barra queda del tamaño
+  elegido. Archivos a tocar: `src/components/sidebar.tsx` y
+  `Docs/ESPECIFICACION_FUNCIONAL.md`. Pendiente de decidir: si el ancho se
+  guarda al recargar, y un mínimo y máximo para evitar tamaños inútiles. No se
+  implementa hasta que César lo pida. Verificación: arrastrar el borde para
+  ensanchar y estrechar, comprobar que los nombres largos se leen mejor y que
+  las vistas se ajustan sin romperse, recargar con Ctrl+F5 y confirmar el
+  comportamiento acordado.
