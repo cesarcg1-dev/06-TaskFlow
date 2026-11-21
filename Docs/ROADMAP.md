@@ -45,7 +45,8 @@ Situación al 20 de noviembre de 2026:
   en navegador y falta el 8 (exportar JSON). M-022 permitió renombrar proyectos
   con doble clic y lápiz; falta probarlo en navegador. M-023 hizo redimensionable
   la barra lateral con arrastre, límites de 10 a 28 rem y guardado en
-  `localStorage`; falta probarlo en navegador.
+  `localStorage`; César la probó en navegador con Ctrl+F5 el 21 de noviembre y
+  los cinco pasos funcionaron.
 
 ## Regla de avance
 

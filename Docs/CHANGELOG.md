@@ -21,7 +21,8 @@ seis commits con esta copia y desde ahí sigue su propio historial.
 
 - Se ejecuta M-023: la barra lateral cambia de ancho arrastrando su borde
   derecho, con límites de 10 a 28 rem y guardado en `localStorage` bajo
-  `tf-sidebar-width`. Sin migración. Falta probarlo en navegador.
+  `tf-sidebar-width`. Sin migración. César la verificó en navegador con Ctrl+F5
+  el 21 de noviembre: arrastre, límites, persistencia y botones de la barra.
 - Se ejecuta M-022: acción `renameProject` en el store y edición del nombre del
   proyecto en `Sidebar` con doble clic, botón de lápiz, Enter para guardar y
   Escape para cancelar. Sin migración nueva. Falta probarlo en navegador.

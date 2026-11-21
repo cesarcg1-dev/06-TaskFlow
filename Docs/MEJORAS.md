@@ -360,7 +360,8 @@ probar M-020. M-023 fue pedida por César el 20 de noviembre de 2026.
   en PocketBase. Archivos tocados: `src/components/sidebar.tsx`,
   `Docs/ESPECIFICACION_FUNCIONAL.md`, `Docs/SITE-MAP.md`, `Docs/MEJORAS.md`,
   `Docs/ROADMAP.md` y `Docs/CHANGELOG.md`. Verificación: `npm run build` pasó y
-  el servidor de desarrollo sigue respondiendo en el puerto 3001; falta la
-  prueba en navegador con Ctrl+F5 (arrastrar el borde hacia ambos lados,
-  comprobar los límites, ver que los nombres largos caben y que las vistas se
-  ajustan, recargar para confirmar que el ancho persiste).
+  el servidor de desarrollo sigue respondiendo en el puerto 3001. César probó
+  la app en navegador con Ctrl+F5 el 21 de noviembre de 2026: el tirador
+  aparece al pasar el ratón, la barra ensancha y estrecha al arrastrar, respeta
+  los límites de 10 y 28 rem, el ancho persiste al recargar y los botones de la
+  barra siguen funcionando con cualquier ancho.
