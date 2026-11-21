@@ -19,6 +19,9 @@ seis commits con esta copia y desde ahí sigue su propio historial.
 
 ## 20 de noviembre de 2026
 
+- Se ejecuta M-022: acción `renameProject` en el store y edición del nombre del
+  proyecto en `Sidebar` con doble clic, botón de lápiz, Enter para guardar y
+  Escape para cancelar. Sin migración nueva. Falta probarlo en navegador.
 - Se ejecuta M-020: migración `1795051000_dates.js` con tres fechas nuevas en
   proyectos y una en tareas, menú chevron `DateMenu` con registro, inicio,
   estimada y real en formato `dd/mm/aa`, integrado en la barra lateral y las

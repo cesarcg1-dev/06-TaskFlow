@@ -32,6 +32,7 @@ export default function Sidebar() {
     toggleFamilyHidden,
     reorderFamily,
     addProject,
+    renameProject,
     updateProject,
     moveProjectToFamily,
     toggleProjectArchived,
@@ -44,6 +45,7 @@ export default function Sidebar() {
   const [name, setName] = useState("")
   const [familyName, setFamilyName] = useState("")
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
+  const [editingProject, setEditingProject] = useState<{ id: string; name: string } | null>(null)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [showArchived, setShowArchived] = useState(false)
   const [drag, setDrag] = useState<{ kind: "family" | "project"; id: string } | null>(null)
@@ -66,6 +68,13 @@ export default function Sidebar() {
     const next = editing.name.trim()
     if (next) await renameFamily(editing.id, next)
     setEditing(null)
+  }
+
+  const commitProjectRename = async () => {
+    if (!editingProject) return
+    const next = editingProject.name.trim()
+    if (next) await renameProject(editingProject.id, next)
+    setEditingProject(null)
   }
 
   const startDrag = (e: DragEvent<HTMLElement>, kind: "family" | "project", id: string) => {
@@ -114,7 +123,7 @@ export default function Sidebar() {
   const projectRow = (p: Project) => (
     <div
       key={p.id}
-      draggable
+      draggable={editingProject?.id !== p.id}
       onDragStart={(e) => startDrag(e, "project", p.id)}
       onDragEnd={endDrag}
       className={cn(
@@ -124,13 +133,40 @@ export default function Sidebar() {
           : "hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
       )}
     >
+      {editingProject?.id === p.id ? (
+        <input
+          autoFocus
+          value={editingProject.name}
+          onChange={(e) => setEditingProject({ id: p.id, name: e.target.value })}
+          onBlur={commitProjectRename}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur()
+            if (e.key === "Escape") setEditingProject(null)
+          }}
+          className="my-1 ml-5 min-w-0 flex-1 rounded border border-indigo-400 bg-transparent px-1 py-0.5 text-sm outline-none"
+        />
+      ) : (
+        <button
+          onClick={() => selectProject(p.id)}
+          className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-5 text-left"
+        >
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.color }} />
+          <span
+            onDoubleClick={() => setEditingProject({ id: p.id, name: p.name })}
+            title="Doble clic para renombrar"
+            className={cn("min-w-0 truncate", p.archived && "text-zinc-400 line-through")}
+          >
+            {p.name}
+          </span>
+          {p.archived && <Archive className="h-3 w-3 shrink-0 text-zinc-400" />}
+        </button>
+      )}
       <button
-        onClick={() => selectProject(p.id)}
-        className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-5 text-left"
+        onClick={() => setEditingProject({ id: p.id, name: p.name })}
+        title="Renombrar proyecto"
+        className={cn(iconButton, "opacity-0 group-hover:opacity-100")}
       >
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.color }} />
-        <span className={cn("truncate", p.archived && "text-zinc-400 line-through")}>{p.name}</span>
-        {p.archived && <Archive className="h-3 w-3 shrink-0 text-zinc-400" />}
+        <Pencil className="h-3.5 w-3.5" />
       </button>
       <DateMenu item={p} onSave={(patch) => updateProject(p.id, patch)} />
       <button

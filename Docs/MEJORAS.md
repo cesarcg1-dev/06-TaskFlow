@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 1.4 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 hechas; M-009 a M-014, M-021 y M-022 pendientes
+**Versión:** 1.5 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 y M-022 hechas; M-009 a M-014 y M-021 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -45,7 +45,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-019 | Documentar el aviso de conexión de PocketBase | Hecha |
 | M-020 | Poner y cambiar fechas desde la app | Hecha |
 | M-021 | Ver todos los proyectos a la vez y ocultarlos por familia | Pendiente |
-| M-022 | Renombrar proyectos con doble clic y botón de lápiz | Pendiente |
+| M-022 | Renombrar proyectos con doble clic y botón de lápiz | Hecha |
 
 ## Notas
 
@@ -326,8 +326,15 @@ probar M-020.
   proyectos no se puede cambiar una vez creados. Resultado esperado: que el
   nombre del proyecto se edite igual que el de las familias: doble clic en el
   nombre abre la edición, Enter guarda, Escape cancela, y también hay un botón
-  con icono de lápiz. Archivos a tocar: `src/components/sidebar.tsx` y
-  `Docs/ESPECIFICACION_FUNCIONAL.md`. No se implementa hasta que César lo pida.
-  Verificación: crear un proyecto, renombrarlo con doble clic y con el lápiz,
-  comprobar que Enter guarda y Escape cancela, recargar con Ctrl+F5 y confirmar
-  que el nombre nuevo persiste.
+  con icono de lápiz.
+
+  Resolución: el store agregó la acción `renameProject`, que reutiliza
+  `updateProject` para escribir solo `name` en PocketBase. En `Sidebar`, la fila
+  del proyecto muestra un campo de edición al hacer doble clic en el nombre o al
+  pulsar el lápiz; Enter y la pérdida de foco guardan, Escape cancela, y el
+  arrastre se desactiva mientras se edita. No hizo falta migración: `name` ya
+  existía en la colección `projects`. Archivos tocados: `src/store/task-store.ts`,
+  `src/components/sidebar.tsx`, `Docs/ESPECIFICACION_FUNCIONAL.md`,
+  `Docs/MEJORAS.md`, `Docs/ROADMAP.md` y `Docs/CHANGELOG.md`. Verificación:
+  `npm run build` pasó; falta la prueba en navegador con Ctrl+F5 (renombrar con
+  doble clic y con el lápiz, Enter, Escape y recargar para confirmar que persiste).

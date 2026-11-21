@@ -26,6 +26,9 @@
   Archivarlo lo oculta sin borrar sus tareas.
 - El chevron de fechas de cada fila de proyecto abre el mismo menú que el de las
   tareas, con registro, inicio, estimada y real.
+- El nombre del proyecto se renombra con doble clic en el nombre o con el botón
+  de lápiz. Enter guarda, Escape cancela y la pérdida de foco guarda. Mientras
+  se edita, la fila no se puede arrastrar.
 
 ## 2. Tareas
 

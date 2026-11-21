@@ -31,6 +31,7 @@ interface TaskState {
   reorderFamily: (draggedId: string, targetId: string) => Promise<void>
   addProject: (name: string, familyId?: string | null) => Promise<void>
   selectProject: (id: string) => void
+  renameProject: (id: string, name: string) => Promise<void>
   updateProject: (id: string, patch: Partial<Project>) => Promise<void>
   moveProjectToFamily: (projectId: string, familyId: string | null) => Promise<void>
   toggleProjectArchived: (id: string) => Promise<void>
@@ -253,6 +254,11 @@ export const useTaskStore = create<TaskState>()((set, get) => {
     },
 
     selectProject: (id) => set({ activeProjectId: id }),
+
+    renameProject: async (id, name) => {
+      await repo.updateProject(id, { name })
+      await get().refresh()
+    },
 
     updateProject: async (id, patch) => {
       await repo.updateProject(id, patch)
