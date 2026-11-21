@@ -1,6 +1,6 @@
 # TaskFlowDB — Roadmap
 
-**Versión:** 0.8 · **Fecha:** 20 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 con pruebas parciales; M-015 a M-020 y M-022 hechas
+**Versión:** 0.9 · **Fecha:** 20 de noviembre de 2026 · **Estado:** etapas 0 y 2 completadas; etapa 1 con pruebas parciales; M-015 a M-020, M-022 y M-023 hechas
 
 Cada etapa termina cuando se cumple su condición. Los temas sin decidir se
 registran en `DECISIONES.md`.
@@ -32,8 +32,8 @@ Situación al 20 de noviembre de 2026:
   probar la jerarquía de 10 niveles y las cuatro vistas.
 - **Etapa 2:** completada para las mejoras M-002 a M-008.
 - **Etapa 3:** pendiente; PD-01 a PD-06 siguen sin acuerdo en `DECISIONES.md`.
-- **Etapa 4:** en curso; M-001 a M-008, M-015 a M-020 y M-022 figuran como
-  `Hecha` en `MEJORAS.md`.
+- **Etapa 4:** en curso; M-001 a M-008, M-015 a M-020, M-022 y M-023 figuran
+  como `Hecha` en `MEJORAS.md`.
 - **Trabajo TaskFlowDB:** M-015 migró la capa de datos a PocketBase y quedó
   verificada en navegador. M-016 agregó familias de proyectos en la barra
   lateral; M-017 a M-019 corrigieron tres textos desactualizados. Siguen
@@ -43,7 +43,9 @@ Situación al 20 de noviembre de 2026:
   mostrando un solo proyecto, por eso se registró M-021. M-020 agregó el menú
   de cuatro fechas y su migración ya quedó aplicada; César probó los pasos 1 a 7
   en navegador y falta el 8 (exportar JSON). M-022 permitió renombrar proyectos
-  con doble clic y lápiz; falta probarlo en navegador.
+  con doble clic y lápiz; falta probarlo en navegador. M-023 hizo redimensionable
+  la barra lateral con arrastre, límites de 10 a 28 rem y guardado en
+  `localStorage`; falta probarlo en navegador.
 
 ## Regla de avance
 

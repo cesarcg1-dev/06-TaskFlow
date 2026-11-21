@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type DragEvent } from "react"
+import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from "react"
 import {
   Archive,
   ChevronDown,
@@ -18,6 +18,10 @@ import { FAMILY_COLORS, useTaskStore } from "@/store/task-store"
 import type { Family, Project } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import DateMenu from "@/components/date-menu"
+
+const WIDTH_KEY = "tf-sidebar-width"
+const MIN_WIDTH_REM = 10
+const MAX_WIDTH_REM = 28
 
 export default function Sidebar() {
   const {
@@ -53,6 +57,46 @@ export default function Sidebar() {
   // undefined = sin formulario; null = formulario en "Sin familia"; texto = id de familia.
   const [projectInputFor, setProjectInputFor] = useState<string | null | undefined>(undefined)
   const [newProjectName, setNewProjectName] = useState("")
+
+  // Ancho de la barra, en rem. Se guarda en localStorage para que sobreviva a Ctrl+F5.
+  const [widthRem, setWidthRem] = useState(16)
+  const [resizing, setResizing] = useState(false)
+  const asideRef = useRef<HTMLElement>(null)
+  const widthRef = useRef(16)
+
+  useEffect(() => {
+    const saved = Number(localStorage.getItem(WIDTH_KEY))
+    if (!Number.isFinite(saved) || saved <= 0) return
+    const clamped = Math.min(MAX_WIDTH_REM, Math.max(MIN_WIDTH_REM, saved))
+    widthRef.current = clamped
+    setWidthRem(clamped)
+  }, [])
+
+  const startResize = (e: PointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setResizing(true)
+    document.body.style.userSelect = "none"
+    document.body.style.cursor = "col-resize"
+  }
+
+  const moveResize = (e: PointerEvent<HTMLDivElement>) => {
+    if (!resizing) return
+    const left = asideRef.current?.getBoundingClientRect().left ?? 0
+    const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const next = Math.min(MAX_WIDTH_REM, Math.max(MIN_WIDTH_REM, (e.clientX - left) / remPx))
+    widthRef.current = next
+    setWidthRem(next)
+  }
+
+  const endResize = (e: PointerEvent<HTMLDivElement>) => {
+    if (!resizing) return
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+    setResizing(false)
+    document.body.style.userSelect = ""
+    document.body.style.cursor = ""
+    localStorage.setItem(WIDTH_KEY, String(widthRef.current))
+  }
 
   const shown = (p: Project) => showArchived || !p.archived
   const familyProjects = (id: string) => projects.filter((p) => p.familyId === id && shown(p))
@@ -318,7 +362,25 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-zinc-200 dark:border-zinc-800">
+    <aside
+      ref={asideRef}
+      style={{ width: `${widthRem}rem` }}
+      className={cn(
+        "relative flex shrink-0 flex-col border-r border-zinc-200 dark:border-zinc-800",
+        resizing && "select-none"
+      )}
+    >
+      <div
+        role="separator"
+        aria-label="Cambiar ancho de la barra lateral"
+        aria-orientation="vertical"
+        title="Arrastra para cambiar el ancho"
+        onPointerDown={startResize}
+        onPointerMove={moveResize}
+        onPointerUp={endResize}
+        onPointerCancel={endResize}
+        className="absolute inset-y-0 right-0 z-20 w-2 translate-x-1/2 cursor-col-resize transition-colors hover:bg-indigo-400/50"
+      />
       <div className="px-4 py-3 text-lg font-bold tracking-tight">TaskFlowDB</div>
       <form
         onSubmit={async (e) => {

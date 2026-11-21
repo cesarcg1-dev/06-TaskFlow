@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 1.6 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 y M-022 hechas; M-009 a M-014, M-021 y M-023 pendientes
+**Versión:** 1.7 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020, M-022 y M-023 hechas; M-009 a M-014 y M-021 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -46,7 +46,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-020 | Poner y cambiar fechas desde la app | Hecha |
 | M-021 | Ver todos los proyectos a la vez y ocultarlos por familia | Pendiente |
 | M-022 | Renombrar proyectos con doble clic y botón de lápiz | Hecha |
-| M-023 | Redimensionar el ancho de la barra lateral arrastrando su borde | Pendiente |
+| M-023 | Redimensionar el ancho de la barra lateral arrastrando su borde | Hecha |
 
 ## Notas
 
@@ -346,10 +346,21 @@ probar M-020. M-023 fue pedida por César el 20 de noviembre de 2026.
   hacer más estrecha cuando estorba. Resultado esperado: el borde derecho de la
   barra se pueda arrastrar con el ratón para cambiar su ancho; al soltar, los
   nombres se muestran con el espacio disponible y la barra queda del tamaño
-  elegido. Archivos a tocar: `src/components/sidebar.tsx` y
-  `Docs/ESPECIFICACION_FUNCIONAL.md`. Pendiente de decidir: si el ancho se
-  guarda al recargar, y un mínimo y máximo para evitar tamaños inútiles. No se
-  implementa hasta que César lo pida. Verificación: arrastrar el borde para
-  ensanchar y estrechar, comprobar que los nombres largos se leen mejor y que
-  las vistas se ajustan sin romperse, recargar con Ctrl+F5 y confirmar el
-  comportamiento acordado.
+  elegido.
+
+  Acuerdos de César del 20 de noviembre de 2026: el ancho se guarda en
+  `localStorage` para que sobreviva a Ctrl+F5, con un mínimo de 10 rem y un
+  máximo de 28 rem.
+
+  Resolución: `Sidebar` dejó de usar la clase fija `w-64` y aplica su ancho con
+  un estilo en rem. Un tirador en el borde derecho captura el puntero, calcula
+  el ancho desde la posición de `clientX`, lo limita entre 10 y 28 rem y lo
+  guarda en `localStorage` con la clave `tf-sidebar-width` al soltar. Mientras
+  se arrastra se desactiva la selección de texto. No hubo migración ni cambios
+  en PocketBase. Archivos tocados: `src/components/sidebar.tsx`,
+  `Docs/ESPECIFICACION_FUNCIONAL.md`, `Docs/SITE-MAP.md`, `Docs/MEJORAS.md`,
+  `Docs/ROADMAP.md` y `Docs/CHANGELOG.md`. Verificación: `npm run build` pasó y
+  el servidor de desarrollo sigue respondiendo en el puerto 3001; falta la
+  prueba en navegador con Ctrl+F5 (arrastrar el borde hacia ambos lados,
+  comprobar los límites, ver que los nombres largos caben y que las vistas se
+  ajustan, recargar para confirmar que el ancho persiste).

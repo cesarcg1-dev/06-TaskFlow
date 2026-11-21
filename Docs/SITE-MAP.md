@@ -45,7 +45,8 @@ ocultar, exportar y borrar; el grupo fijo «Sin familia» queda al final. Los
 proyectos se pueden archivar, restaurar desde «Ver archivados», borrar y
 arrastrar entre familias. Las familias también se pueden reordenar arrastrando
 su cabecera. Cada proyecto, además, tiene un chevron que abre `DateMenu` con sus
-cuatro fechas.
+cuatro fechas. El borde derecho de la barra tiene un tirador para cambiar su
+ancho entre 10 y 28 rem; el valor se guarda en `localStorage`.
 
 ## 3. Vistas
 

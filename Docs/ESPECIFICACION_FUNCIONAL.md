@@ -14,6 +14,7 @@
 - [8. Primer arranque](#8-primer-arranque)
 - [9. Familias de proyectos](#9-familias-de-proyectos)
 - [10. Fechas](#10-fechas)
+- [11. Ancho de la barra lateral](#11-ancho-de-la-barra-lateral)
 
 ## 1. Proyectos
 
@@ -166,3 +167,13 @@ dentro del límite de diez.
   estimada; si no, con el inicio; y si no hay ninguna, con `createdAt`.
 - Calendario sigue agrupando solo por la fecha estimada y no crea tareas al
   hacer clic en un día.
+
+## 11. Ancho de la barra lateral
+
+- La barra lateral mide 16 rem al empezar. Su borde derecho tiene un tirador
+  que se arrastra con el ratón para cambiar el ancho.
+- El ancho mínimo es 10 rem y el máximo 28 rem; el tirador no permite pasar de
+  esos límites.
+- Las vistas se ajustan al espacio restante al soltar el tirador.
+- El ancho se guarda en `localStorage` con la clave `tf-sidebar-width` y se
+  recupera al recargar con Ctrl+F5. No depende de PocketBase.
