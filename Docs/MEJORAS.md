@@ -1,6 +1,6 @@
 # MEJORAS · TaskFlowDB
 
-**Versión:** 1.3 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 hechas; M-009 a M-014 y M-021 pendientes
+**Versión:** 1.4 · **Fecha:** 20 de noviembre de 2026 · **Estado:** M-001 a M-008, M-015 a M-020 hechas; M-009 a M-014, M-021 y M-022 pendientes
 
 Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman parte del PRD. El listado de mejoras es la tabla de abajo.
 
@@ -45,6 +45,7 @@ Aquí se archivan las mejoras que salen durante el trabajo y que **no** forman p
 | M-019 | Documentar el aviso de conexión de PocketBase | Hecha |
 | M-020 | Poner y cambiar fechas desde la app | Hecha |
 | M-021 | Ver todos los proyectos a la vez y ocultarlos por familia | Pendiente |
+| M-022 | Renombrar proyectos con doble clic y botón de lápiz | Pendiente |
 
 ## Notas
 
@@ -53,7 +54,8 @@ conserva el motivo y la verificación originales. M-009 a M-014 vienen de PD-01
 a PD-06 de `DECISIONES.md`, en el mismo orden. M-015 viene del acuerdo A-12 y
 se ejecutó el 19 de noviembre de 2026. M-016 a M-020 fueron pedidas por César
 el 20 de noviembre de 2026; M-016 a M-019 se ejecutaron ese mismo día. M-021
-fue pedida por César el 20 de noviembre de 2026 al probar M-016.
+fue pedida por César el 20 de noviembre de 2026 al probar M-016, y M-022 al
+probar M-020.
 
 - **M-001:** tipo documentación. Motivo: el proyecto no tenía documentación;
   el comportamiento solo estaba en el código y en el `README.md`. Resultado
@@ -317,3 +319,15 @@ fue pedida por César el 20 de noviembre de 2026 al probar M-016.
   vistas, ocultar una familia y comprobar que solo desaparecen sus tareas,
   mostrarla y comprobar que vuelven, recargar con Ctrl+F5 y confirmar que
   persiste.
+
+- **M-022:** petición de César del 20 de noviembre de 2026 al probar M-020.
+  Tipo código y documentación. Motivo: las familias se pueden renombrar con
+  doble clic en el nombre y con un botón de lápiz, pero el nombre de los
+  proyectos no se puede cambiar una vez creados. Resultado esperado: que el
+  nombre del proyecto se edite igual que el de las familias: doble clic en el
+  nombre abre la edición, Enter guarda, Escape cancela, y también hay un botón
+  con icono de lápiz. Archivos a tocar: `src/components/sidebar.tsx` y
+  `Docs/ESPECIFICACION_FUNCIONAL.md`. No se implementa hasta que César lo pida.
+  Verificación: crear un proyecto, renombrarlo con doble clic y con el lápiz,
+  comprobar que Enter guarda y Escape cancela, recargar con Ctrl+F5 y confirmar
+  que el nombre nuevo persiste.
