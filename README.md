@@ -16,15 +16,18 @@ npm install
 npm run dev
 ```
 
-Antes de abrir la app, enciende PocketBase en otra terminal. El ejecutable y sus
-datos viven fuera del repo:
+Antes de abrir la app, enciende PocketBase en otra terminal, desde la carpeta
+`TaskFlowDB app/`. El ejecutable y sus datos están en esa carpeta, excluidos de
+Git:
 
 ```bash
-"C:\Users\lench\Desktop\TaskFlowDB\pocketbase\pocketbase.exe" serve --http=127.0.0.1:8090 --migrationsDir="C:\Users\lench\Desktop\TaskFlowDB\TaskFlowDB app\pb_migrations"
+& '.\pocketbase.exe' serve --http=127.0.0.1:8091 --dir '.\pb_data' --migrationsDir='.\pb_migrations'
 ```
 
-Luego abre http://localhost:3000. La dirección del servidor se lee de
-`.env.local` (`NEXT_PUBLIC_POCKETBASE_URL`); ese archivo está ignorado por Git.
+Luego abre http://localhost:3001 (`npm run dev -- -p 3001`) para no chocar con
+mi-notion-local, que usa el puerto 3000. La dirección del servidor se lee de
+`.env.local` (`NEXT_PUBLIC_POCKETBASE_URL`), que apunta a 8091; ese archivo está
+ignorado por Git.
 Si PocketBase no responde, la app muestra un aviso en vez de quedarse en
 «Cargando…». Dónde se alojará en producción sigue pendiente (M-011).
 

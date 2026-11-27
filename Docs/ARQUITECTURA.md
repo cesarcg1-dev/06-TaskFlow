@@ -54,8 +54,10 @@ servidor al tipo del cliente: un `parentId`, `startDate` o `dueDate` vacío se l
 como `null`; `order` y `depth` se envían como número aunque sean 0.
 
 La dirección del servidor se toma de `NEXT_PUBLIC_POCKETBASE_URL` en
-`.env.local`, con `http://127.0.0.1:8090` como valor por defecto. Si la conexión
-falla, `App` muestra un aviso en lugar de «Cargando…».
+`.env.local`, que apunta a `http://127.0.0.1:8091`; el valor por defecto en el
+código es ese mismo puerto. Así, mi-notion-local puede seguir usando 8090 sin
+que las dos apps compartan servidor. Si la conexión falla, `App` muestra un
+aviso en lugar de «Cargando…».
 
 El inicio de sesión no está implementado. Dónde correrá PocketBase en producción
 tampoco está decidido (M-011).
@@ -75,7 +77,8 @@ tampoco está decidido (M-011).
 ## 4. Privacidad y seguridad
 
 - Los datos salen del navegador y se guardan en la base SQLite de PocketBase.
-  La instancia y sus datos están fuera del repo (`TaskFlowDB/pocketbase`).
+  El ejecutable (`pocketbase.exe`) y los datos (`pb_data/`) están en la carpeta
+  de la app y excluidos de Git.
 - No hay autenticación. Las cinco reglas de las colecciones (`listRule`,
   `viewRule`, `createRule`, `updateRule` y `deleteRule`) están en `""`, es decir,
   abiertas a quien pueda alcanzar la API. Es temporal: deben cerrarse al
@@ -106,7 +109,7 @@ Requiere Node.js 18.17 o superior y PocketBase 0.42.3.
 Primero, en una terminal:
 
 ```bash
-"C:\Users\lench\Desktop\TaskFlowDB\pocketbase\pocketbase.exe" serve --http=127.0.0.1:8090 --migrationsDir="C:\Users\lench\Desktop\TaskFlowDB\TaskFlowDB app\pb_migrations"
+& '.\pocketbase.exe' serve --http=127.0.0.1:8091 --dir '.\pb_data' --migrationsDir='.\pb_migrations'
 ```
 
 Al iniciar se aplica `pb_migrations/1795046400_init_collections.js`, que crea
@@ -117,7 +120,8 @@ npm install
 npm run dev
 ```
 
-Luego abrir `http://localhost:3000`. También están disponibles `npm run build`,
-`npm run start` y `npm run lint`. Con la URL por defecto no hace falta crear
+Luego abrir `http://localhost:3001` (`npm run dev -- -p 3001`) para no chocar
+con mi-notion-local, que usa el puerto 3000. También están disponibles
+`npm run build`, `npm run start` y `npm run lint`. El puerto 8091 ya está en
 `.env.local`; para otra dirección, definir `NEXT_PUBLIC_POCKETBASE_URL` en ese
 archivo.
